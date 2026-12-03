@@ -31,3 +31,8 @@ The app uses the Radio Browser JSON API:
 API documentation: https://docs.radio-browser.info/
 
 Radio Browser is a community-maintained directory. Stream availability and playback depend on each station's server.
+
+
+## Interface design
+
+Radio Wave uses a dark 3D neon-radio visual theme with responsive layouts, restrained CSS motion, reduced-motion support, and a persistent live audio player. The directory, search, country and genre filters, pagination, and saved stations remain powered by the Radio Browser API.
