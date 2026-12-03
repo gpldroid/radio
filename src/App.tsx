@@ -64,7 +64,7 @@ function App() {
       setCountries(countryList.filter(item => item.name));
       setCategories(tagList.filter(item => item.name && Number(item.stationcount) > 0));
     }).catch(err => {
-      if (err.name !== "AbortError") setError("Could not load the radio directory. Please try again.");
+      if (err instanceof Error && err.name !== "AbortError") setError("Could not load the radio directory. Please try again.");
     }).finally(() => setLoadingDirectory(false));
     return () => controller.abort();
   }, []);
