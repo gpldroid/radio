@@ -78,7 +78,7 @@ function App() {
   const [selected, setSelected] = useState<Station | null>(null);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [favorites, setFavorites] = useState<Station[]>(readSavedFavorites);
 
   useEffect(() => {
