@@ -130,3 +130,33 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:650px){.radio-app{padding:0 16px 112px}.topbar{height:65px}.live-label{display:none}.intro{margin:35px auto 29px;min-height:0;gap:12px}.intro-art{width:105px;height:100px;border-radius:15px;transform:none}.intro-disc{width:56px;height:56px;font-size:27px}.intro-art .waveform{gap:2px}.intro-art .waveform i{width:2px}.intro h1{font-size:clamp(34px,9vw,44px)}.intro-copy{font-size:11px;line-height:1.6}.directory-layout{grid-template-columns:1fr;gap:19px}.filter-panel{position:static;padding:17px}.panel-heading{margin-bottom:17px}.select-wrap{margin-bottom:12px}.filter-note{margin:4px 0 15px}.quick-categories{gap:6px}.station-heading h2{font-size:23px}.station-grid{grid-template-columns:1fr;gap:11px}.station-count{font-size:20px}.sort-label{font-size:8px}.player-bar{padding:10px 14px;grid-template-columns:minmax(0,1fr) auto;gap:10px;min-height:78px}.player-meta{display:none}.now-playing .mini-cover{width:42px;height:42px}.playback-center{justify-content:flex-end}.playback-center>span{display:none}.main-play{width:44px;height:44px}.station-card{min-height:82px}}
 @media(max-width:380px){.radio-app{padding-left:12px;padding-right:12px}.intro-art{width:82px;height:88px}.intro h1{font-size:32px}.topbar-actions{gap:8px}.theme-toggle{padding:8px 10px}.station-info strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Scrollable station directory: keep the player and page controls in reach. */
+.station-list-scroll{
+  max-height:min(62vh,680px);
+  min-height:180px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#3c9da5 #111b2a;
+  padding:3px 7px 9px 3px;
+  border-radius:13px;
+  scroll-behavior:smooth;
+}
+.station-list-scroll::-webkit-scrollbar{width:9px}
+.station-list-scroll::-webkit-scrollbar-track{background:#101a2a;border-radius:12px}
+.station-list-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#59e6e0,#426a9b);border:2px solid #101a2a;border-radius:12px}
+.station-play,.main-play{
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#285c68 0%,#16394e 48%,#101c32 100%);
+  border:1px solid #72fff0a6;
+  box-shadow:inset 0 1px 1px #ffffff85,inset 0 -3px 5px #020912aa,0 4px 0 #050a12,0 7px 16px #0007,0 0 18px #4ef3e82b;
+}
+.station-play svg,.main-play svg{width:19px;height:19px;filter:drop-shadow(0 1px 1px #001)}
+.main-play svg{width:22px;height:22px}
+.station-play:active,.main-play:active{transform:translateY(3px);box-shadow:inset 0 1px 1px #ffffff55,0 1px 0 #050a12}
+.station-play:hover,.main-play:hover{border-color:#b4fff7;box-shadow:inset 0 1px 1px #ffffffa8,0 4px 0 #050a12,0 8px 20px #0008,0 0 24px #4ef3e866}
+@media(max-width:650px){
+ .station-list-scroll{max-height:58vh;min-height:160px;padding-right:5px}
+}
+@media(prefers-reduced-motion:reduce){.station-list-scroll{scroll-behavior:auto}}
