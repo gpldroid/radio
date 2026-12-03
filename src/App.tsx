@@ -58,6 +58,12 @@ function readSavedFavorites(): Station[] {
   }
 }
 
+function PlaybackIcon({ playing = false }: { playing?: boolean }) {
+  return playing
+    ? <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pauseMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff"/><stop offset="1" stopColor="#8bd5d8"/></linearGradient></defs><rect x="6" y="4" width="4.2" height="16" rx="1.5" fill="url(#pauseMetal)"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.5" fill="url(#pauseMetal)"/></svg>
+    : <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="playMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff"/><stop offset="1" stopColor="#79dce0"/></linearGradient></defs><path d="M7 4.8c0-.9 1-1.5 1.8-1l11.1 6.7a1.7 1.7 0 0 1 0 2.9L8.8 20.1c-.8.5-1.8-.1-1.8-1z" fill="url(#playMetal)" stroke="#d8ffff" strokeWidth=".7" strokeLinejoin="round"/></svg>;
+}
+
 function Waveform() {
   const bars = [24,39,19,53,71,43,83,96,63,42,73,100,62,36,78,88,51,31,66,45,21];
   return <div className="waveform" aria-hidden="true">{bars.map((height, i) => <i key={i} style={{ height: height + "%" }} />)}</div>;
@@ -217,9 +223,9 @@ function App() {
         {error && <div className="error-state"><span>!</span><p>{error}</p><button onClick={() => loadStations(0)}>Retry</button></div>}
         {loadingStations && stations.length === 0 && <div className="loading-state"><span className="loader"/><p>Finding stations around the world…</p></div>}
         {!loadingStations && !error && visibleStations.length === 0 && <div className="empty-state"><span>♫</span><strong>{tab === "Favorite" ? "No saved stations yet" : "No stations found"}</strong><p>{tab === "Favorite" ? "Tap the heart on any station to save it here." : "Try changing the country, genre or search."}</p></div>}
-        <div className="station-grid">
+        <div className="station-list-scroll" role="region" aria-label="Radio station results" tabIndex={0}>\n        <div className="station-grid">
           {visibleStations.map(station => <article className={selected?.stationuuid === station.stationuuid ? "station-card selected" : "station-card"} key={station.stationuuid}>
-            <button className="station-play" onClick={() => playStation(station)} aria-label={"Play " + station.name}>{selected?.stationuuid === station.stationuuid && playing ? "Ⅱ" : "▶"}</button>
+            <button className="station-play" onClick={() => playStation(station)} aria-label={"Play " + station.name}>{<PlaybackIcon playing={selected?.stationuuid === station.stationuuid && playing} />}</button>
             <div className="station-info"><strong title={station.name}>{station.name || "Untitled station"}</strong><span><span className="station-flag" aria-label={station.country || "Unknown country"}>{countryFlag(station.countrycode)}</span>{station.country || "Unknown country"}{station.tags ? " · " + station.tags.split(",").slice(0,2).join(", ") : ""}</span><small>{station.codec || "Audio"}{station.bitrate ? " · " + station.bitrate + " kbps" : ""}</small></div>
             <button className={favorites.some(item => item.stationuuid === station.stationuuid) ? "heart-button saved" : "heart-button"} onClick={() => toggleFavorite(station)} aria-label="Toggle favorite">{favorites.some(item => item.stationuuid === station.stationuuid) ? "♥" : "♡"}</button>
           </article>)}
@@ -231,7 +237,7 @@ function App() {
 
     <footer className="player-bar">
       <div className="now-playing"><div className="mini-cover">♫</div><div><small>NOW PLAYING</small><strong>{selected?.name || "Choose a station"}</strong><span>{selected?.country || "Your next favorite is out there"}</span></div></div>
-      <div className="playback-center"><button className="main-play" onClick={togglePlayback} aria-label={playing ? "Pause" : "Play"}>{playing ? "Ⅱ" : "▶"}</button><span>{playing ? "ON AIR" : "READY TO PLAY"}</span></div>
+      <div className="playback-center"><button className="main-play" onClick={togglePlayback} aria-label={playing ? "Pause" : "Play"}><PlaybackIcon playing={playing} /></button><span>{playing ? "ON AIR" : "READY TO PLAY"}</span></div>
       <div className="player-meta">{audioError ? <span className="audio-error">{audioError}</span> : <><span className={playing ? "equalizer active" : "equalizer"}><i/><i/><i/><i/></span><span>LIVE RADIO</span></>}</div>
     </footer>
   </main>;
