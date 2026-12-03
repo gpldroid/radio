@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 const API = "https://de1.api.radio-browser.info";
 const PAGE_SIZE = 50;
 
-type DirectoryItem = { name: string; stationcount: string };
+type DirectoryItem = { name: string; stationcount: string; iso_3166_1?: string };
 type Station = {
   stationuuid: string;
   name: string;
@@ -29,6 +29,35 @@ async function apiGet<T,>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function countryFlag(code?: string) {
+  if (!code || !/^[a-z]{2}$/i.test(code)) return "🌐";
+  return String.fromCodePoint(...code.toUpperCase().split("").map(char => 127397 + char.charCodeAt(0)));
+}
+
+function categoryIcon(tag: string) {
+  const value = tag.toLowerCase();
+  if (/rock|metal|punk/.test(value)) return "🎸";
+  if (/pop|dance|disco/.test(value)) return "🎤";
+  if (/jazz|blues|soul/.test(value)) return "🎷";
+  if (/news|talk|politic/.test(value)) return "🗞️";
+  if (/classical|opera|orchestra/.test(value)) return "🎻";
+  if (/electronic|techno|house|trance/.test(value)) return "🎛️";
+  if (/sport/.test(value)) return "🏆";
+  if (/country|folk/.test(value)) return "🪕";
+  if (/relig|gospel|christ/.test(value)) return "✨";
+  if (/reggae/.test(value)) return "🌴";
+  return "♫";
+}
+
+function readSavedFavorites(): Station[] {
+  try {
+    const saved = window.localStorage.getItem("radio-wave-favorites");
+    return saved ? JSON.parse(saved) as Station[] : [];
+  } catch {
+    return [];
+  }
+}
+
 function Waveform() {
   const bars = [24,39,19,53,71,43,83,96,63,42,73,100,62,36,78,88,51,31,66,45,21];
   return <div className="waveform" aria-hidden="true">{bars.map((height, i) => <i key={i} style={{ height: height + "%" }} />)}</div>;
@@ -50,7 +79,15 @@ function App() {
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
   const [dark, setDark] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<Station[]>(readSavedFavorites);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("radio-wave-favorites", JSON.stringify(favorites));
+    } catch {
+      // Favorites remain available for this session if browser storage is disabled.
+    }
+  }, [favorites]);
   const [tab, setTab] = useState<"Browse" | "Favorite">("Browse");
   const audioRef = useRef<HTMLAudioElement>(null);
   const requestRef = useRef<AbortController | null>(null);
@@ -103,7 +140,7 @@ function App() {
   }, [loadStations]);
 
   const visibleStations = useMemo(
-    () => tab === "Favorite" ? stations.filter(station => favorites.includes(station.stationuuid)) : stations,
+    () => tab === "Favorite" ? favorites : stations,
     [stations, favorites, tab]
   );
 
@@ -140,8 +177,10 @@ function App() {
     }
   };
 
-  const toggleFavorite = (uuid: string) => {
-    setFavorites(old => old.includes(uuid) ? old.filter(item => item !== uuid) : [...old, uuid]);
+  const toggleFavorite = (station: Station) => {
+    setFavorites(old => old.some(item => item.stationuuid === station.stationuuid)
+      ? old.filter(item => item.stationuuid !== station.stationuuid)
+      : [station, ...old]);
   };
 
   return <main className={dark ? "radio-app dark-mode" : "radio-app"}>
@@ -163,11 +202,11 @@ function App() {
       <aside className="filter-panel">
         <div className="panel-heading"><span>Explore directory</span><span className="filter-glyph">⌘</span></div>
         <label className="field-label" htmlFor="country-filter">COUNTRY</label>
-        <div className="select-wrap"><span>◎</span><select id="country-filter" value={country} onChange={e => setCountry(e.target.value)} disabled={loadingDirectory}><option value="">All countries</option>{countries.map(item => <option key={item.name} value={item.name}>{item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
+        <div className="select-wrap"><span>◎</span><select id="country-filter" value={country} onChange={e => setCountry(e.target.value)} disabled={loadingDirectory}><option value="">All countries</option>{countries.map(item => <option key={item.name} value={item.name}>{countryFlag(item.iso_3166_1)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
         <label className="field-label" htmlFor="category-filter">GENRE / CATEGORY</label>
         <div className="select-wrap"><span>♫</span><select id="category-filter" value={category} onChange={e => setCategory(e.target.value)} disabled={loadingDirectory}><option value="">All categories</option>{categories.map(item => <option key={item.name} value={item.name}>{item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
         <div className="filter-note"><span>✦</span><p>Mix a country and a genre to discover stations that match both filters.</p></div>
-        <div className="quick-categories"><p className="field-label">POPULAR GENRES</p>{["pop","rock","jazz","news","classical","electronic"].map(tag => <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => setCategory(old => old.toLowerCase() === tag ? "" : tag)}>{tag}</button>)}</div>
+        <div className="quick-categories"><p className="field-label">POPULAR GENRES</p>{["pop","rock","jazz","news","classical","electronic"].map(tag => <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => setCategory(old => old.toLowerCase() === tag ? "" : tag)}>{categoryIcon(tag)} <span>{tag}</span></button>)}</div>
         <div className="filter-footer"><span className="api-dot"/> Powered by Radio Browser API</div>
       </aside>
 
@@ -181,8 +220,8 @@ function App() {
         <div className="station-grid">
           {visibleStations.map(station => <article className={selected?.stationuuid === station.stationuuid ? "station-card selected" : "station-card"} key={station.stationuuid}>
             <button className="station-play" onClick={() => playStation(station)} aria-label={"Play " + station.name}>{selected?.stationuuid === station.stationuuid && playing ? "Ⅱ" : "▶"}</button>
-            <div className="station-info"><strong title={station.name}>{station.name || "Untitled station"}</strong><span>{station.country || "Unknown country"}{station.tags ? " · " + station.tags.split(",").slice(0,2).join(", ") : ""}</span><small>{station.codec || "Audio"}{station.bitrate ? " · " + station.bitrate + " kbps" : ""}</small></div>
-            <button className={favorites.includes(station.stationuuid) ? "heart-button saved" : "heart-button"} onClick={() => toggleFavorite(station.stationuuid)} aria-label="Toggle favorite">{favorites.includes(station.stationuuid) ? "♥" : "♡"}</button>
+            <div className="station-info"><strong title={station.name}>{station.name || "Untitled station"}</strong><span><span className="station-flag" aria-label={station.country || "Unknown country"}>{countryFlag(station.countrycode)}</span>{station.country || "Unknown country"}{station.tags ? " · " + station.tags.split(",").slice(0,2).join(", ") : ""}</span><small>{station.codec || "Audio"}{station.bitrate ? " · " + station.bitrate + " kbps" : ""}</small></div>
+            <button className={favorites.some(item => item.stationuuid === station.stationuuid) ? "heart-button saved" : "heart-button"} onClick={() => toggleFavorite(station)} aria-label="Toggle favorite">{favorites.some(item => item.stationuuid === station.stationuuid) ? "♥" : "♡"}</button>
           </article>)}
         </div>
         {loadingStations && stations.length > 0 && <p className="loading-inline">Updating station list…</p>}
