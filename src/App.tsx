@@ -213,7 +213,6 @@ function App() {
         <div className="select-wrap"><span>♫</span><select id="category-filter" value={category} onChange={e => setCategory(e.target.value)} disabled={loadingDirectory}><option value="">All categories</option>{categories.map(item => <option key={item.name} value={item.name}>{categoryIcon(item.name)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
         <div className="filter-note"><span>✦</span><p>Mix a country and a genre to discover stations that match both filters.</p></div>
         <div className="quick-categories"><p className="field-label">POPULAR GENRES</p>{["pop","rock","jazz","news","classical","electronic"].map(tag => <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => setCategory(old => old.toLowerCase() === tag ? "" : tag)}>{categoryIcon(tag)} <span>{tag}</span></button>)}</div>
-        <div className="filter-footer"><span className="api-dot"/> Powered by Radio Browser API</div>
       </aside>
 
       <section className="station-content">
