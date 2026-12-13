@@ -1,4 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
+  LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
+  SlidersHorizontal, Sparkles, Sun, Volume2, Waves, X, Zap,
+} from "lucide-react";
 
 const API = "https://de1.api.radio-browser.info";
 const PAGE_SIZE = 50;
@@ -34,39 +39,36 @@ function countryFlag(code?: string) {
   return String.fromCodePoint(...code.toUpperCase().split("").map(char => 127397 + char.charCodeAt(0)));
 }
 
-function categoryIcon(tag: string) {
+function GenreIcon({ tag, size = 15 }: { tag: string; size?: number }) {
   const value = tag.toLowerCase();
-  if (/rock|metal|punk/.test(value)) return "🎸";
-  if (/pop|dance|disco/.test(value)) return "🎤";
-  if (/jazz|blues|soul/.test(value)) return "🎷";
-  if (/news|talk|politic/.test(value)) return "🗞️";
-  if (/classical|opera|orchestra/.test(value)) return "🎻";
-  if (/electronic|techno|house|trance/.test(value)) return "🎛️";
-  if (/sport/.test(value)) return "🏆";
-  if (/country|folk/.test(value)) return "🪕";
-  if (/relig|gospel|christ/.test(value)) return "✨";
-  if (/reggae/.test(value)) return "🌴";
-  return "♫";
+  if (/rock|metal|punk/.test(value)) return <Zap size={size} />;
+  if (/pop|dance|disco/.test(value)) return <Music2 size={size} />;
+  if (/jazz|blues|soul/.test(value)) return <AudioLines size={size} />;
+  if (/news|talk|politic/.test(value)) return <RadioTower size={size} />;
+  if (/classical|opera|orchestra/.test(value)) return <Waves size={size} />;
+  if (/electronic|techno|house|trance/.test(value)) return <Activity size={size} />;
+  if (/sport/.test(value)) return <Zap size={size} />;
+  return <Headphones size={size} />;
 }
 
 function readSavedFavorites(): Station[] {
   try {
     const saved = window.localStorage.getItem("radio-wave-favorites");
-    return saved ? JSON.parse(saved) as Station[] : [];
+    if (!saved) return [];
+    const parsed: unknown = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed as Station[] : [];
   } catch {
     return [];
   }
 }
 
-function PlaybackIcon({ playing = false }: { playing?: boolean }) {
-  return playing
-    ? <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pauseMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff"/><stop offset="1" stopColor="#8bd5d8"/></linearGradient></defs><rect x="6" y="4" width="4.2" height="16" rx="1.5" fill="url(#pauseMetal)"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.5" fill="url(#pauseMetal)"/></svg>
-    : <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="playMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff"/><stop offset="1" stopColor="#79dce0"/></linearGradient></defs><path d="M7 4.8c0-.9 1-1.5 1.8-1l11.1 6.7a1.7 1.7 0 0 1 0 2.9L8.8 20.1c-.8.5-1.8-.1-1.8-1z" fill="url(#playMetal)" stroke="#d8ffff" strokeWidth=".7" strokeLinejoin="round"/></svg>;
-}
-
-function Waveform() {
-  const bars = [24,39,19,53,71,43,83,96,63,42,73,100,62,36,78,88,51,31,66,45,21];
-  return <div className="waveform" aria-hidden="true">{bars.map((height, i) => <i key={i} style={{ height: height + "%" }} />)}</div>;
+function Waveform({ compact = false }: { compact?: boolean }) {
+  const bars = [22, 38, 17, 54, 72, 43, 82, 96, 63, 42, 73, 100, 62, 36, 78, 88, 51, 31, 66, 45, 21];
+  return (
+    <div className={compact ? "waveform waveform-compact" : "waveform"} aria-hidden="true">
+      {bars.map((height, index) => <i key={index} style={{ "--bar-height": `${height}%`, "--bar-delay": `${index * 34}ms` } as React.CSSProperties} />)}
+    </div>
+  );
 }
 
 function App() {
@@ -85,18 +87,19 @@ function App() {
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
   const [dark, setDark] = useState(true);
+  const [volume, setVolume] = useState(0.8);
   const [favorites, setFavorites] = useState<Station[]>(readSavedFavorites);
+  const [tab, setTab] = useState<"Browse" | "Favorite">("Browse");
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     try {
       window.localStorage.setItem("radio-wave-favorites", JSON.stringify(favorites));
     } catch {
-      // Favorites remain available for this session if browser storage is disabled.
+      // Keep favorites in memory when browser storage is unavailable.
     }
   }, [favorites]);
-  const [tab, setTab] = useState<"Browse" | "Favorite">("Browse");
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,8 +110,12 @@ function App() {
       setCountries(countryList.filter(item => item.name));
       setCategories(tagList.filter(item => item.name && Number(item.stationcount) > 0));
     }).catch(err => {
-      if (err instanceof Error && err.name !== "AbortError") setError("Could not load the radio directory. Please try again.");
-    }).finally(() => setLoadingDirectory(false));
+      if (err instanceof Error && err.name !== "AbortError") {
+        setError("Could not load the radio directory. Please try again.");
+      }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoadingDirectory(false);
+    });
     return () => controller.abort();
   }, []);
 
@@ -128,13 +135,17 @@ function App() {
     if (country) params.set("country", country);
     if (category) params.set("tag", category);
     if (query.trim()) params.set("name", query.trim());
+
     try {
       const result = await apiGet<Station[]>(`/json/stations/search?${params.toString()}`, controller.signal);
+      if (controller.signal.aborted) return;
       setStations(old => append ? [...old, ...result] : result);
       setOffset(nextOffset + result.length);
       setHasMore(result.length === PAGE_SIZE);
     } catch (err) {
-      if (err instanceof Error && err.name !== "AbortError") setError("Unable to fetch stations. Check your connection and try again.");
+      if (err instanceof Error && err.name !== "AbortError") {
+        setError("Unable to fetch stations. Check your connection and try again.");
+      }
     } finally {
       if (!controller.signal.aborted) setLoadingStations(false);
     }
@@ -145,9 +156,15 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [loadStations]);
 
+  useEffect(() => () => requestRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
   const visibleStations = useMemo(
     () => tab === "Favorite" ? favorites : stations,
-    [stations, favorites, tab]
+    [stations, favorites, tab],
   );
 
   const playStation = async (station: Station) => {
@@ -159,9 +176,8 @@ function App() {
     setSelected(station);
     setAudioError("");
     try {
-      // Count this listen through Radio Browser's official click-counter endpoint.
       void apiGet(`/json/url/${encodeURIComponent(station.stationuuid)}`).catch(() => undefined);
-      audioRef.current.src = stream;
+      if (audioRef.current.src !== stream) audioRef.current.src = stream;
       await audioRef.current.play();
       setPlaying(true);
     } catch {
@@ -176,8 +192,13 @@ function App() {
       audioRef.current.pause();
       setPlaying(false);
     } else if (selected) {
-      try { await audioRef.current.play(); setPlaying(true); }
-      catch { setAudioError("Playback was blocked or the stream is unavailable."); }
+      try {
+        await audioRef.current.play();
+        setPlaying(true);
+        setAudioError("");
+      } catch {
+        setAudioError("Playback was blocked or the stream is unavailable.");
+      }
     } else if (stations[0]) {
       await playStation(stations[0]);
     }
@@ -189,57 +210,213 @@ function App() {
       : [station, ...old]);
   };
 
-  return <main className={dark ? "radio-app dark-mode" : "radio-app"}>
-    <audio ref={audioRef} onEnded={() => setPlaying(false)} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
-    <header className="topbar">
-      <a className="brand-mark" href="#" aria-label="Radio Player home"><span className="brand-icon">♫</span><span>radio<span className="brand-light">.wave</span></span></a>
-      <div className="topbar-actions">
-        <span className="live-label"><i/> LIVE DIRECTORY</span>
-        <button className="theme-toggle" onClick={() => setDark(value => !value)} aria-label="Toggle light and dark theme">{dark ? "☀ Light" : "☾ Dark"}</button>
-      </div>
-    </header>
+  const chooseGenre = (tag: string) => {
+    setCategory(current => current.toLowerCase() === tag ? "" : tag);
+    setTab("Browse");
+  };
 
-    <section className="intro">
-      <div><p className="eyebrow">YOUR WORLD. YOUR SOUND.</p><h1>Find your <span>frequency.</span></h1><p className="intro-copy">Explore thousands of live radio stations from around the world.</p></div>
-      <div className="intro-art"><Waveform/><div className="intro-disc">♫</div></div>
-    </section>
+  return (
+    <main className={dark ? "radio-app cyber-theme dark-mode" : "radio-app cyber-theme"}>
+      <audio
+        ref={audioRef}
+        onEnded={() => setPlaying(false)}
+        onPause={() => setPlaying(false)}
+        onPlay={() => setPlaying(true)}
+        onError={() => {
+          if (selected) {
+            setPlaying(false);
+            setAudioError("This station stream is currently unavailable.");
+          }
+        }}
+      />
 
-    <section className="directory-layout">
-      <aside className="filter-panel">
-        <div className="panel-heading"><span>Explore directory</span><span className="filter-glyph">⌘</span></div>
-        <label className="field-label" htmlFor="country-filter">COUNTRY</label>
-        <div className="select-wrap"><span>◎</span><select id="country-filter" value={country} onChange={e => setCountry(e.target.value)} disabled={loadingDirectory}><option value="">All countries</option>{countries.map(item => <option key={item.name} value={item.name}>{countryFlag(item.iso_3166_1)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
-        <label className="field-label" htmlFor="category-filter">GENRE / CATEGORY</label>
-        <div className="select-wrap"><span>♫</span><select id="category-filter" value={category} onChange={e => setCategory(e.target.value)} disabled={loadingDirectory}><option value="">All categories</option>{categories.map(item => <option key={item.name} value={item.name}>{categoryIcon(item.name)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}</select></div>
-        <div className="filter-note"><span>✦</span><p>Mix a country and a genre to discover stations that match both filters.</p></div>
-        <div className="quick-categories"><p className="field-label">POPULAR GENRES</p>{["pop","rock","jazz","news","classical","electronic"].map(tag => <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => setCategory(old => old.toLowerCase() === tag ? "" : tag)}>{categoryIcon(tag)} <span>{tag}</span></button>)}</div>
-      </aside>
+      <div className="ambient ambient-one" aria-hidden="true" />
+      <div className="ambient ambient-two" aria-hidden="true" />
 
-      <section className="station-content">
-        <div className="station-heading"><div><p className="eyebrow">THE GLOBAL AIRWAVES</p><h2>Radio stations</h2><p className="result-subtitle">{country || "Everywhere"}{category ? " · " + category : ""}</p></div><div className="station-count">{stations.length.toLocaleString()} <small>loaded</small></div></div>
-        <label className="station-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search stations by name..." aria-label="Search stations by name"/></label>
-        <div className="list-toolbar"><div className="tabs"><button className={tab === "Browse" ? "tab active" : "tab"} onClick={() => setTab("Browse")}>Discover</button><button className={tab === "Favorite" ? "tab active" : "tab"} onClick={() => setTab("Favorite")}>♡ Favorites ({favorites.length})</button></div><span className="sort-label">POPULAR FIRST ↘</span></div>
-        {error && <div className="error-state"><span>!</span><p>{error}</p><button onClick={() => loadStations(0)}>Retry</button></div>}
-        {loadingStations && stations.length === 0 && <div className="loading-state"><span className="loader"/><p>Finding stations around the world…</p></div>}
-        {!loadingStations && !error && visibleStations.length === 0 && <div className="empty-state"><span>♫</span><strong>{tab === "Favorite" ? "No saved stations yet" : "No stations found"}</strong><p>{tab === "Favorite" ? "Tap the heart on any station to save it here." : "Try changing the country, genre or search."}</p></div>}
-        <div className="station-list-scroll" role="region" aria-label="Radio station results" tabIndex={0}>\n        <div className="station-grid">
-          {visibleStations.map(station => <article className={selected?.stationuuid === station.stationuuid ? "station-card selected" : "station-card"} key={station.stationuuid}>
-            <button className="station-play" onClick={() => playStation(station)} aria-label={"Play " + station.name}>{<PlaybackIcon playing={selected?.stationuuid === station.stationuuid && playing} />}</button>
-            <div className="station-info"><strong title={station.name}>{station.name || "Untitled station"}</strong><span><span className="station-flag" aria-label={station.country || "Unknown country"}>{countryFlag(station.countrycode)}</span>{station.country || "Unknown country"}{station.tags ? " · " + station.tags.split(",").slice(0,2).join(", ") : ""}</span><small>{station.codec || "Audio"}{station.bitrate ? " · " + station.bitrate + " kbps" : ""}</small></div>
-            <button className={favorites.some(item => item.stationuuid === station.stationuuid) ? "heart-button saved" : "heart-button"} onClick={() => toggleFavorite(station)} aria-label="Toggle favorite">{favorites.some(item => item.stationuuid === station.stationuuid) ? "♥" : "♡"}</button>
-          </article>)}
+      <header className="topbar">
+        <a className="brand-mark" href="#" aria-label="Radio Wave home">
+          <span className="brand-emblem"><Radio size={21} strokeWidth={2.1} /></span>
+          <span className="brand-name">RADIO<span>WAVE</span></span>
+        </a>
+        <div className="topbar-actions">
+          <span className="live-label"><i /> GLOBAL SIGNAL</span>
+          <button className="theme-toggle" onClick={() => setDark(value => !value)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
+            {dark ? <Sun size={16} /> : <Moon size={16} />}
+            <span>{dark ? "Light mode" : "Dark mode"}</span>
+          </button>
         </div>
-        {loadingStations && stations.length > 0 && <p className="loading-inline">Updating station list…</p>}
-        {tab === "Browse" && hasMore && stations.length > 0 && <button className="load-more" disabled={loadingStations} onClick={() => loadStations(offset, true)}>{loadingStations ? "Loading…" : "Load more stations ↓"}</button>}
-      </section>
-    </section>
+      </header>
 
-    <footer className="player-bar">
-      <div className="now-playing"><div className="mini-cover">♫</div><div><small>NOW PLAYING</small><strong>{selected?.name || "Choose a station"}</strong><span>{selected?.country || "Your next favorite is out there"}</span></div></div>
-      <div className="playback-center"><button className="main-play" onClick={togglePlayback} aria-label={playing ? "Pause" : "Play"}><PlaybackIcon playing={playing} /></button><span>{playing ? "ON AIR" : "READY TO PLAY"}</span></div>
-      <div className="player-meta">{audioError ? <span className="audio-error">{audioError}</span> : <><span className={playing ? "equalizer active" : "equalizer"}><i/><i/><i/><i/></span><span>LIVE RADIO</span></>}</div>
-    </footer>
-  </main>;
+      <section className="intro">
+        <div className="intro-copy-block">
+          <p className="eyebrow"><span className="eyebrow-line" /> THE WORLD IS ON AIR</p>
+          <h1>Find your <span>frequency.</span></h1>
+          <p className="intro-copy">One planet. Thousands of stations. Your next sound is only a signal away.</p>
+          <div className="intro-stats">
+            <span><Globe2 size={14} /> WORLDWIDE RADIO</span>
+            <span><Activity size={14} /> LIVE STREAMS</span>
+          </div>
+        </div>
+        <div className="hero-console" aria-label="Decorative radio frequency visual">
+          <div className="console-orbit orbit-one" />
+          <div className="console-orbit orbit-two" />
+          <div className="console-disc"><Disc3 size={86} strokeWidth={1} /><span className="disc-core"><Radio size={20} /></span></div>
+          <Waveform />
+          <span className="console-frequency">FM / DIGITAL / WORLD</span>
+          <span className="console-status"><i /> SIGNAL ACTIVE</span>
+        </div>
+      </section>
+
+      <section className="directory-layout">
+        <aside className="filter-panel">
+          <div className="panel-heading">
+            <div><span className="panel-kicker">CONTROL DECK</span><h2>Explore</h2></div>
+            <span className="panel-icon"><SlidersHorizontal size={17} /></span>
+          </div>
+
+          <label className="field-label" htmlFor="country-filter">LOCATION</label>
+          <div className="select-wrap">
+            <Globe2 size={16} />
+            <select id="country-filter" value={country} onChange={event => setCountry(event.target.value)} disabled={loadingDirectory}>
+              <option value="">All countries</option>
+              {countries.map(item => <option key={item.name} value={item.name}>{countryFlag(item.iso_3166_1)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}
+            </select>
+            <ChevronDown className="select-chevron" size={14} />
+          </div>
+
+          <label className="field-label" htmlFor="category-filter">FREQUENCY / GENRE</label>
+          <div className="select-wrap">
+            <AudioLines size={16} />
+            <select id="category-filter" value={category} onChange={event => setCategory(event.target.value)} disabled={loadingDirectory}>
+              <option value="">All categories</option>
+              {categories.map(item => <option key={item.name} value={item.name}>{item.name} · {Number(item.stationcount).toLocaleString()}</option>)}
+            </select>
+            <ChevronDown className="select-chevron" size={14} />
+          </div>
+
+          <div className="filter-note">
+            <Sparkles size={17} />
+            <p>Combine a location and a genre to lock onto your sound.</p>
+          </div>
+
+          <div className="quick-categories">
+            <p className="field-label">QUICK TUNE</p>
+            {["pop", "rock", "jazz", "news", "classical", "electronic"].map(tag => (
+              <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => chooseGenre(tag)}>
+                <GenreIcon tag={tag} size={14} /><span>{tag}</span>
+              </button>
+            ))}
+          </div>
+          <div className="filter-footer"><RadioTower size={14} /><span>Powered by Radio Browser</span></div>
+        </aside>
+
+        <section className="station-content">
+          <div className="station-heading">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-line" /> THE GLOBAL AIRWAVES</p>
+              <h2>Radio stations</h2>
+              <p className="result-subtitle">{country || "Everywhere"}{category ? ` / ${category}` : ""}</p>
+            </div>
+            <div className="station-count"><span>{tab === "Favorite" ? favorites.length.toLocaleString() : stations.length.toLocaleString()}</span><small>{tab === "Favorite" ? "SAVED" : "LOADED"}</small></div>
+          </div>
+
+          <label className="station-search">
+            <Search size={18} />
+            <input value={query} onChange={event => { setQuery(event.target.value); setTab("Browse"); }} placeholder="Search stations, cities, sounds..." aria-label="Search stations by name" />
+            {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={15} /></button>}
+            <kbd>⌘ K</kbd>
+          </label>
+
+          <div className="list-toolbar">
+            <div className="tabs">
+              <button className={tab === "Browse" ? "tab active" : "tab"} onClick={() => setTab("Browse")}><Radio size={14} /> Discover</button>
+              <button className={tab === "Favorite" ? "tab active" : "tab"} onClick={() => setTab("Favorite")}><Heart size={14} /> Saved <span className="favorite-count">{favorites.length}</span></button>
+            </div>
+            <span className="sort-label"><Activity size={13} /> MOST POPULAR</span>
+          </div>
+
+          {error && (
+            <div className="error-state">
+              <span className="error-icon"><Zap size={17} /></span>
+              <p>{error}</p>
+              <button onClick={() => loadStations(0)}><Activity size={14} /> Retry</button>
+            </div>
+          )}
+
+          {loadingStations && stations.length === 0 && tab === "Browse" && (
+            <div className="loading-state"><LoaderCircle size={27} className="spin-icon" /><p>Scanning frequencies around the world...</p></div>
+          )}
+
+          {!loadingStations && !error && visibleStations.length === 0 && (
+            <div className="empty-state">
+              <span><RadioTower size={30} /></span>
+              <strong>{tab === "Favorite" ? "No saved frequencies yet" : "No stations found"}</strong>
+              <p>{tab === "Favorite" ? "Tap the heart on any station to save it here." : "Try another country, genre or search term."}</p>
+            </div>
+          )}
+
+          <div className="station-list-scroll" role="region" aria-label="Radio station results" tabIndex={0}>
+            <div className="station-grid">
+              {visibleStations.map((station, index) => {
+                const isSelected = selected?.stationuuid === station.stationuuid;
+                const isFavorite = favorites.some(item => item.stationuuid === station.stationuuid);
+                return (
+                  <article className={isSelected ? "station-card selected" : "station-card"} key={station.stationuuid} style={{ "--card-index": index % PAGE_SIZE } as React.CSSProperties}>
+                    <button className="station-play" onClick={() => playStation(station)} aria-label={`Play ${station.name}`}>
+                      {isSelected && playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
+                    </button>
+                    <div className="station-info">
+                      <strong title={station.name}>{station.name || "Untitled station"}</strong>
+                      <span><span className="station-flag" aria-label={station.country || "Unknown country"}>{countryFlag(station.countrycode)}</span>{station.country || "Unknown country"}{station.tags ? ` · ${station.tags.split(",").slice(0, 2).join(", ")}` : ""}</span>
+                      <small>{station.codec || "AUDIO"}{station.bitrate ? ` · ${station.bitrate} KBPS` : ""}</small>
+                    </div>
+                    <button className={isFavorite ? "heart-button saved" : "heart-button"} onClick={() => toggleFavorite(station)} aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={isFavorite}>
+                      <Heart size={17} fill={isFavorite ? "currentColor" : "none"} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            {loadingStations && stations.length > 0 && tab === "Browse" && <p className="loading-inline"><LoaderCircle size={14} className="spin-icon" /> Updating frequencies...</p>}
+            {tab === "Browse" && hasMore && stations.length > 0 && (
+              <button className="load-more" disabled={loadingStations} onClick={() => loadStations(offset, true)}>
+                {loadingStations ? <LoaderCircle size={15} className="spin-icon" /> : <ChevronDown size={15} />}
+                {loadingStations ? "Loading frequencies" : "Load more stations"}
+              </button>
+            )}
+          </div>
+        </section>
+      </section>
+
+      <footer className="player-bar">
+        <div className="now-playing">
+          <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
+          <div className="now-playing-copy">
+            <small>NOW TRANSMITTING</small>
+            <strong>{selected?.name || "Choose a station"}</strong>
+            <span>{selected?.country || "Your next favorite is out there"}</span>
+          </div>
+        </div>
+
+        <div className="playback-center">
+          <button className="main-play" onClick={togglePlayback} aria-label={playing ? "Pause playback" : "Start playback"}>
+            {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+          </button>
+          <div className="playback-state"><span className={playing ? "on-air-dot active" : "on-air-dot"} />{playing ? "ON AIR" : "READY TO PLAY"}</div>
+        </div>
+
+        <div className="player-meta">
+          {audioError ? <span className="audio-error" title={audioError}>{audioError}</span> : (
+            <><span className={playing ? "equalizer active" : "equalizer"}><i /><i /><i /><i /></span><span>LIVE SIGNAL</span></>
+          )}
+          <label className="volume-control" aria-label="Volume">
+            <Volume2 size={16} />
+            <input type="range" min="0" max="1" step="0.01" value={volume} onChange={event => setVolume(Number(event.target.value))} />
+          </label>
+        </div>
+      </footer>
+    </main>
+  );
 }
 
 export default App;
