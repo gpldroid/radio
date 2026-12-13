@@ -3,6 +3,8 @@ name: Feature branch build check
 on:
   push:
     branches: [feat/cyber-neon-ui]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
