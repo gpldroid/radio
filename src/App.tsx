@@ -7,6 +7,7 @@ import {
 
 const API = "https://de1.api.radio-browser.info";
 const PAGE_SIZE = 50;
+type CSSWithVars = CSSProperties & Record<string, string | number>;
 
 type DirectoryItem = { name: string; stationcount: string; iso_3166_1?: string };
 type Station = {
@@ -35,7 +36,7 @@ async function apiGet<T,>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 function countryFlag(code?: string) {
-  if (!code || !/^[a-z]{2}$/i.test(code)) return "🌐";
+  if (!code || !/^[a-z]{2}$/i.test(code)) return "";
   return String.fromCodePoint(...code.toUpperCase().split("").map(char => 127397 + char.charCodeAt(0)));
 }
 
@@ -66,7 +67,7 @@ function Waveform({ compact = false }: { compact?: boolean }) {
   const bars = [22, 38, 17, 54, 72, 43, 82, 96, 63, 42, 73, 100, 62, 36, 78, 88, 51, 31, 66, 45, 21];
   return (
     <div className={compact ? "waveform waveform-compact" : "waveform"} aria-hidden="true">
-      {bars.map((height, index) => <i key={index} style={{ "--bar-height": `${height}%`, "--bar-delay": `${index * 34}ms` } as CSSProperties} />)}
+      {bars.map((height, index) => <i key={index} style={{ "--bar-height": `${height}%`, "--bar-delay": `${index * 34}ms` } as CSSWithVars} />)}
     </div>
   );
 }
@@ -324,7 +325,7 @@ function App() {
             <Search size={18} />
             <input value={query} onChange={event => { setQuery(event.target.value); setTab("Browse"); }} placeholder="Search stations, cities, sounds..." aria-label="Search stations by name" />
             {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={15} /></button>}
-            <kbd>⌘ K</kbd>
+            
           </label>
 
           <div className="list-toolbar">
