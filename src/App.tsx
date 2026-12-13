@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
   LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
@@ -66,7 +66,7 @@ function Waveform({ compact = false }: { compact?: boolean }) {
   const bars = [22, 38, 17, 54, 72, 43, 82, 96, 63, 42, 73, 100, 62, 36, 78, 88, 51, 31, 66, 45, 21];
   return (
     <div className={compact ? "waveform waveform-compact" : "waveform"} aria-hidden="true">
-      {bars.map((height, index) => <i key={index} style={{ "--bar-height": `${height}%`, "--bar-delay": `${index * 34}ms` } as React.CSSProperties} />)}
+      {bars.map((height, index) => <i key={index} style={{ "--bar-height": `${height}%`, "--bar-delay": `${index * 34}ms` } as CSSProperties} />)}
     </div>
   );
 }
@@ -156,7 +156,7 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [loadStations]);
 
-  useEffect(() => () => requestRef.current?.abort(), []);
+  useEffect(() => () => { requestRef.current?.abort(); }, []);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -361,7 +361,7 @@ function App() {
                 const isSelected = selected?.stationuuid === station.stationuuid;
                 const isFavorite = favorites.some(item => item.stationuuid === station.stationuuid);
                 return (
-                  <article className={isSelected ? "station-card selected" : "station-card"} key={station.stationuuid} style={{ "--card-index": index % PAGE_SIZE } as React.CSSProperties}>
+                  <article className={isSelected ? "station-card selected" : "station-card"} key={station.stationuuid} style={{ "--card-index": index % PAGE_SIZE } as CSSProperties}>
                     <button className="station-play" onClick={() => playStation(station)} aria-label={`Play ${station.name}`}>
                       {isSelected && playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
                     </button>
