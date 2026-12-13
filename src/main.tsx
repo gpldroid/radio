@@ -32,7 +32,7 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, { hasErr
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`).catch(error => {
+    void navigator.serviceWorker.register(new URL("service-worker.js", document.baseURI)).catch(error => {
       console.warn("Radio Wave offline app shell could not be registered:", error);
     });
   });

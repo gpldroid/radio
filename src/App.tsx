@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import OfflineLibrary, { type OfflineTrack } from "./components/OfflineLibrary";
+import OfflineLibrary from "./components/OfflineLibrary";
+import type { OfflineTrack } from "./lib/offline-storage";
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
   LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
