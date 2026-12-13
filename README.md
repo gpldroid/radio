@@ -49,3 +49,13 @@ The app uses the Radio Browser JSON API:
 API documentation: https://docs.radio-browser.info/
 
 Radio Browser is a community-maintained directory. Stream availability and playback depend on each station's server.
+
+
+## Offline listening
+
+- Switch to **Offline** to open the on-device audio library.
+- Import audio files from your device or download a direct audio-file URL (the host must permit browser CORS access).
+- Audio files are stored in IndexedDB on this browser and remain available offline until deleted or browser storage is cleared.
+- The service worker caches the application shell so the interface can reopen offline after its first successful visit.
+- Live radio streams require an internet connection and are not recorded or downloaded. Only save audio you own or are authorized to store.
+- Individual audio imports/downloads are limited to 100 MB. Actual browser storage quotas vary by device and browser.
