@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import OfflineLibrary, { type OfflineTrack } from "./components/OfflineLibrary";
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
   LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
-  SlidersHorizontal, Sun, Volume2, Waves, X, Zap,
+  SlidersHorizontal, Sun, Volume2, Waves, X, Zap, Download, Library, WifiOff,
 } from "lucide-react";
 
 const API = "https://de1.api.radio-browser.info";
@@ -86,6 +87,9 @@ function App() {
   const [hasMore, setHasMore] = useState(true);
   const [selected, setSelected] = useState<Station | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [mode, setMode] = useState<"Live" | "Offline">("Live");
+  const [selectedOffline, setSelectedOffline] = useState<OfflineTrack | null>(null);
+  const offlineUrlRef = useRef<string | null>(null);
   const [audioError, setAudioError] = useState("");
   const [dark, setDark] = useState(true);
   const [volume, setVolume] = useState(0.8);
@@ -157,7 +161,7 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [loadStations]);
 
-  useEffect(() => () => { requestRef.current?.abort(); }, []);
+  useEffect(() => () => { requestRef.current?.abort(); if (offlineUrlRef.current) URL.revokeObjectURL(offlineUrlRef.current); }, []);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -169,6 +173,8 @@ function App() {
   );
 
   const playStation = async (station: Station) => {
+    if (offlineUrlRef.current) { URL.revokeObjectURL(offlineUrlRef.current); offlineUrlRef.current = null; }
+    setSelectedOffline(null);
     const stream = station.url_resolved || station.url;
     if (!stream || !audioRef.current) {
       setAudioError("This station does not currently provide a playable stream.");
@@ -187,12 +193,24 @@ function App() {
     }
   };
 
+  const playOfflineTrack = async (track: OfflineTrack) => {
+    if (!audioRef.current) return;
+    if (offlineUrlRef.current) URL.revokeObjectURL(offlineUrlRef.current);
+    const url = URL.createObjectURL(track.blob);
+    offlineUrlRef.current = url;
+    setSelectedOffline(track);
+    setAudioError("");
+    audioRef.current.src = url;
+    try { await audioRef.current.play(); setPlaying(true); }
+    catch { setPlaying(false); setAudioError("Could not play this saved audio file."); }
+  };
+
   const togglePlayback = async () => {
     if (!audioRef.current) return;
     if (playing) {
       audioRef.current.pause();
       setPlaying(false);
-    } else if (selected) {
+    } else if (selected || selectedOffline) {
       try {
         await audioRef.current.play();
         setPlaying(true);
@@ -200,7 +218,7 @@ function App() {
       } catch {
         setAudioError("Playback was blocked or the stream is unavailable.");
       }
-    } else if (stations[0]) {
+    } else if (mode === "Live" && stations[0]) {
       await playStation(stations[0]);
     }
   };
@@ -268,7 +286,7 @@ function App() {
         </div>
       </section>
 
-      <section className="directory-layout">
+      {mode === "Offline" ? (\n        <OfflineLibrary onPlay={playOfflineTrack} activeId={selectedOffline?.id ?? null} playing={playing} />\n      ) : (\n      <section className="directory-layout">
         <aside className="filter-panel">
           <div className="panel-heading">
             <div><span className="panel-kicker">CONTROL DECK</span><h2>Explore</h2></div>
@@ -403,7 +421,7 @@ function App() {
 
         <div className="player-meta">
           {audioError ? <span className="audio-error" title={audioError}>{audioError}</span> : (
-            <><span className={playing ? "equalizer active" : "equalizer"}><i /><i /><i /><i /></span><span>LIVE SIGNAL</span></>
+            <><span className={playing ? "equalizer active" : "equalizer"}><i /><i /><i /><i /></span><span>{selectedOffline ? "OFFLINE FILE" : "LIVE SIGNAL"}</span></>
           )}
           <label className="volume-control" aria-label="Volume">
             <Volume2 size={16} />
