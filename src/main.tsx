@@ -30,7 +30,15 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, { hasErr
   }
 }
 
-if ("serviceWorker" in navigator) {\n  window.addEventListener("load", () => {\n    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`).catch(error => {\n      console.warn("Radio Wave offline app shell could not be registered:", error);\n    });\n  });\n}\n\nReactDOM.createRoot(document.getElementById("root")!).render(
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`).catch(error => {
+      console.warn("Radio Wave offline app shell could not be registered:", error);
+    });
+  });
+}
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AppErrorBoundary>
       <App />

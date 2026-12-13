@@ -258,6 +258,7 @@ function App() {
           <span className="brand-name">RADIO<span>WAVE</span></span>
         </a>
         <div className="topbar-actions">
+          <nav className="mode-switch" aria-label="Radio mode"><button className={mode === "Live" ? "mode-button active" : "mode-button"} onClick={() => setMode("Live")}><Radio size={14} /> Live</button><button className={mode === "Offline" ? "mode-button active" : "mode-button"} onClick={() => setMode("Offline")}><WifiOff size={14} /> Offline</button></nav>
           <span className="live-label"><i /> GLOBAL SIGNAL</span>
           <button className="theme-toggle" onClick={() => setDark(value => !value)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}
@@ -286,7 +287,10 @@ function App() {
         </div>
       </section>
 
-      {mode === "Offline" ? (\n        <OfflineLibrary onPlay={playOfflineTrack} activeId={selectedOffline?.id ?? null} playing={playing} />\n      ) : (\n      <section className="directory-layout">
+      {mode === "Offline" ? (
+        <OfflineLibrary onPlay={playOfflineTrack} activeId={selectedOffline?.id ?? null} playing={playing} />
+      ) : (
+      <section className="directory-layout">
         <aside className="filter-panel">
           <div className="panel-heading">
             <div><span className="panel-kicker">CONTROL DECK</span><h2>Explore</h2></div>
@@ -401,14 +405,15 @@ function App() {
           </div>
         </section>
       </section>
+      )}
 
       <footer className="player-bar">
         <div className="now-playing">
           <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
           <div className="now-playing-copy">
-            <small>NOW TRANSMITTING</small>
-            <strong>{selected?.name || "Choose a station"}</strong>
-            <span>{selected?.country || "Your next favorite is out there"}</span>
+            <small>{selectedOffline ? "OFFLINE PLAYBACK" : "NOW TRANSMITTING"}</small>
+            <strong>{selectedOffline?.name || selected?.name || "Choose a station"}</strong>
+            <span>{selectedOffline ? "Saved on this device" : selected?.country || "Your next favorite is out there"}</span>
           </div>
         </div>
 

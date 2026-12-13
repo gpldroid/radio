@@ -5,7 +5,7 @@ import { deleteOfflineTrack, listOfflineTracks, saveOfflineTrack, type OfflineTr
 type Props = { onPlay: (track: OfflineTrack) => void; activeId: string | null; playing: boolean };
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const ACCEPTED_AUDIO = new Set(["audio/mpeg", "audio/mp3", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/x-wav", "audio/flac", "audio/webm", "audio/aiff"]);
-const ACCEPTED_EXTENSIONS = /\\.(mp3|m4a|aac|ogg|oga|wav|flac|webm|aiff?)$/i;
+const ACCEPTED_EXTENSIONS = /\.(mp3|m4a|aac|ogg|oga|wav|flac|webm|aiff?)$/i;
 const formatBytes = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 const makeId = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -39,7 +39,7 @@ export default function OfflineLibrary({ onPlay, activeId, playing }: Props) {
     try {
       for (const file of files) {
         if (!ACCEPTED_AUDIO.has(file.type) && !ACCEPTED_EXTENSIONS.test(file.name)) throw new Error(`Unsupported audio format: ${file.name}`);
-        await persist(file, file.name.replace(/\\.[^.]+$/, ""));
+        await persist(file, file.name.replace(/\.[^.]+$/, ""));
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not import this audio file."); }
     finally { setBusy(false); }
@@ -60,19 +60,19 @@ export default function OfflineLibrary({ onPlay, activeId, playing }: Props) {
       if (total > MAX_FILE_BYTES) throw new Error("Files must be 100 MB or smaller.");
       if (!response.body) {
         const blob = await response.blob();
-        await persist(blob, decodeURIComponent(parsed.pathname.split("/").pop() || "Downloaded audio").replace(/\\.[^.]+$/, ""));
+        await persist(blob, decodeURIComponent(parsed.pathname.split("/").pop() || "Downloaded audio").replace(/\.[^.]+$/, ""));
         setProgress(100);
       } else {
         const reader = response.body.getReader();
-        const chunks: Uint8Array[] = [];
+        const chunks: Blob[] = [];
         let received = 0;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          if (value) { received += value.byteLength; if (received > MAX_FILE_BYTES) { await reader.cancel(); throw new Error("Files must be 100 MB or smaller."); } chunks.push(value); if (total > 0) setProgress(Math.min(99, Math.round(received / total * 100))); }
+          if (value) { received += value.byteLength; if (received > MAX_FILE_BYTES) { await reader.cancel(); throw new Error("Files must be 100 MB or smaller."); } chunks.push(new Blob([value])); if (total > 0) setProgress(Math.min(99, Math.round(received / total * 100))); }
         }
         const blob = new Blob(chunks, { type: type || "application/octet-stream" });
-        const fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "Downloaded audio").replace(/\\.[^.]+$/, "");
+        const fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "Downloaded audio").replace(/\.[^.]+$/, "");
         await persist(blob, fileName);
         setProgress(100);
       }
