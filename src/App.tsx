@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
   LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
-  SlidersHorizontal, Sparkles, Sun, Volume2, Waves, X, Zap,
+  SlidersHorizontal, Sun, Volume2, Waves, X, Zap,
 } from "lucide-react";
 
 const API = "https://de1.api.radio-browser.info";
@@ -293,11 +293,6 @@ function App() {
               {categories.map(item => <option key={item.name} value={item.name}>{item.name} · {Number(item.stationcount).toLocaleString()}</option>)}
             </select>
             <ChevronDown className="select-chevron" size={14} />
-          </div>
-
-          <div className="filter-note">
-            <Sparkles size={17} />
-            <p>Combine a location and a genre to lock onto your sound.</p>
           </div>
 
           <div className="quick-categories">

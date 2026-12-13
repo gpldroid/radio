@@ -128,10 +128,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .select-wrap select:disabled { opacity: .55; }
 .select-wrap option { color: #17152e; background: #fff; }
 .select-chevron { position: absolute; right: 10px; pointer-events: none; color: var(--muted); }
-.filter-note { display: flex; align-items: flex-start; gap: 10px; margin: 5px 0 23px; padding: 12px; border: 1px solid #65f5eb30; border-radius: 10px; color: var(--cyan); background: linear-gradient(115deg, #12373d, #282044); }
-.radio-app:not(.dark-mode) .filter-note { color: #087e86; background: #def6f1; }
-.filter-note svg { flex-shrink: 0; }
-.filter-note p { margin: 0; color: inherit; font-size: 9px; line-height: 1.65; }
 .quick-categories { display: flex; flex-wrap: wrap; gap: 7px; }
 .quick-categories .field-label { width: 100%; margin-bottom: 3px; }
 .genre-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface); font: 500 9px 'DM Mono', monospace; text-transform: capitalize; transition: transform .2s, color .2s, border-color .2s, background .2s, box-shadow .2s; }
@@ -289,7 +285,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .filter-panel { position: static; padding: 17px; }
   .panel-heading { margin-bottom: 17px; }
   .select-wrap { margin-bottom: 12px; }
-  .filter-note { margin: 4px 0 15px; }
   .station-heading h2 { font-size: 23px; }
   .station-count span { font-size: 20px; }
   .station-grid { grid-template-columns: 1fr; gap: 11px; }
