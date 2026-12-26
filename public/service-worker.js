@@ -1,8 +1,20 @@
-const CACHE_NAME = "radio-wave-shell-v1";
+const CACHE_NAME = "radio-wave-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./favicon.svg", "./site.webmanifest"];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    const indexUrl = new URL("./index.html", self.registration.scope);
+    const response = await cache.match(indexUrl);
+    if (!response) throw new Error("Application shell is unavailable");
+    const html = await response.text();
+    const assets = Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g), match => new URL(match[1], indexUrl))
+      .filter(url => url.origin === self.location.origin && url.pathname.includes("/assets/"))
+      .map(url => url.href);
+    await cache.addAll(assets);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
