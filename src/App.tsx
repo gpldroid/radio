@@ -317,7 +317,7 @@ function App() {
             <Globe2 size={16} />
             <select id="country-filter" value={country} onChange={event => setCountry(event.target.value)} disabled={loadingDirectory}>
               <option value="">All countries</option>
-              {countries.map(item => <option key={item.name} value={item.name}>{countryFlag(item.iso_3166_1)} {item.name} · {Number(item.stationcount).toLocaleString()}</option>)}
+              {countries.map(item => <option key={item.name} value={item.name}>{countryFlag(item.iso_3166_1)} {item.name}{Number(item.stationcount) > 0 ? ` · ${Number(item.stationcount).toLocaleString()}` : ""}</option>)}
             </select>
             <ChevronDown className="select-chevron" size={14} />
           </div>
@@ -327,7 +327,7 @@ function App() {
             <AudioLines size={16} />
             <select id="category-filter" value={category} onChange={event => setCategory(event.target.value)} disabled={loadingDirectory}>
               <option value="">All categories</option>
-              {categories.map(item => <option key={item.name} value={item.name}>{item.name} · {Number(item.stationcount).toLocaleString()}</option>)}
+              {categories.map(item => <option key={item.name} value={item.name}>{item.name}{Number(item.stationcount) > 0 ? ` · ${Number(item.stationcount).toLocaleString()}` : ""}</option>)}
             </select>
             <ChevronDown className="select-chevron" size={14} />
           </div>
