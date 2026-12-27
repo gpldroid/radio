@@ -3,8 +3,8 @@ import OfflineLibrary from "./components/OfflineLibrary";
 
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
-  LoaderCircle, Moon, Music2, Pause, Play, Radio, RadioTower, Search,
-  SlidersHorizontal, Sun, Volume2, Waves, X, Zap, WifiOff,
+  LoaderCircle, Music2, Pause, Play, Radio, RadioTower, Search,
+  SlidersHorizontal, Volume2, Waves, X, Zap, WifiOff,
 } from "lucide-react";
 
 const API = "https://de1.api.radio-browser.info";
@@ -97,7 +97,6 @@ function App() {
   const [mode, setMode] = useState<"Live" | "Offline">("Live");
 
   const [audioError, setAudioError] = useState("");
-  const [dark, setDark] = useState(true);
   const [volume, setVolume] = useState(0.8);
   const [favorites, setFavorites] = useState<Station[]>(readSavedFavorites);
   const [tab, setTab] = useState<"Browse" | "Favorite">("Browse");
@@ -234,7 +233,7 @@ function App() {
   };
 
   return (
-    <main className={dark ? "radio-app cyber-theme dark-mode" : "radio-app cyber-theme"}>
+    <main className="radio-app cyber-theme dark-mode">
       <audio
         ref={audioRef}
         onEnded={() => setPlaying(false)}
@@ -256,14 +255,6 @@ function App() {
           <span className="brand-emblem"><Radio size={21} strokeWidth={2.1} /></span>
           <span className="brand-name">RADIO<span>WAVE</span></span>
         </a>
-        <div className="topbar-actions">
-          <nav className="mode-switch" aria-label="Radio mode"><button className={mode === "Live" ? "mode-button active" : "mode-button"} onClick={() => setMode("Live")}><Radio size={14} /> Live</button><button className={mode === "Offline" ? "mode-button active" : "mode-button"} onClick={() => setMode("Offline")}><WifiOff size={14} /> Offline</button></nav>
-          <span className="live-label"><i /> GLOBAL SIGNAL</span>
-          <button className="theme-toggle" onClick={() => setDark(value => !value)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
-            <span>{dark ? "Light mode" : "Dark mode"}</span>
-          </button>
-        </div>
       </header>
 
       <section className="intro">
