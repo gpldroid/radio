@@ -1,4 +1,4 @@
-const CACHE_NAME = "radio-wave-shell-v3";
+const CACHE_NAME = "radio-wave-shell-v4";
 const APP_SHELL = ["./", "./index.html", "./favicon.svg", "./site.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -29,9 +29,9 @@ self.addEventListener("fetch", event => {
   if (url.pathname.includes("/json/") || url.pathname.includes("/api/")) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request, { cache: "no-cache" }).then(response => {
-      if (response.ok) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy)); }
+      if (response.ok && (url.pathname === new URL(self.registration.scope).pathname || url.pathname === new URL("index.html", self.registration.scope).pathname)) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy)); }
       return response;
-    }).catch(() => caches.match("./index.html").then(cached => cached || caches.match("./"))));
+    }).catch(() => caches.match(request).then(cached => cached || new Response("This page is unavailable offline.", { status: 503, headers: { "Content-Type": "text/plain" } }))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
