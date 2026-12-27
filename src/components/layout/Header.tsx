@@ -10,6 +10,7 @@ export default function Header({ base = "./", children }: HeaderProps) {
         <span className="brand-emblem"><Radio size={21} strokeWidth={2.1} /></span>
         <span className="brand-name">RADIO<span>WAVE</span></span>
       </a>
+      <a className="header-genres-link" href={base + "genres/"}>Music genres</a>
       {children ?? (
         <a className="explore-trigger" href={base + "#explore"}>
           <SlidersHorizontal size={17} /><span>Explore stations</span><ChevronDown size={15} />
