@@ -1,6 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
 import App from "./App";
+import { getGenre } from "./data/genres";
+import { GenrePage, GenresIndexPage } from "./pages/Genres";
 import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/500.css";
 import "@fontsource/space-grotesk/600.css";
@@ -44,10 +47,24 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <AppErrorBoundary>
-      <App />
-    </AppErrorBoundary>
-  </React.StrictMode>
-);
+const pathname = decodeURIComponent(window.location.pathname).replace(/\\/+$/, "");
+const genreSlug = pathname.match(/\\/genres\\/([^/]+)$/)?.[1];
+const genre = genreSlug ? getGenre(genreSlug) : undefined;
+const isGenresIndex = /\\/genres$/.test(pathname);
+const isGenreRoute = Boolean(genre || isGenresIndex);
+const routeBase = isGenresIndex ? "../" : genre ? "../../" : "./";
+const routeContent = isGenresIndex
+  ? <GenresIndexPage base={routeBase} />
+  : genre
+    ? <GenrePage genre={genre} base={routeBase} />
+    : <App />;
+
+const root = document.getElementById("root");
+if (!root) throw new Error("The application root element is missing.");
+
+const appTree = <React.StrictMode><AppErrorBoundary>{routeContent}</AppErrorBoundary></React.StrictMode>;
+if (isGenreRoute && root.hasChildNodes()) {
+  hydrateRoot(root, appTree);
+} else {
+  ReactDOM.createRoot(root).render(appTree);
+}
