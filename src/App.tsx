@@ -100,8 +100,30 @@ function App() {
   const [volume, setVolume] = useState(0.8);
   const [favorites, setFavorites] = useState<Station[]>(readSavedFavorites);
   const [tab, setTab] = useState<"Browse" | "Favorite">("Browse");
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const exploreRef = useRef<HTMLDivElement>(null);
+  const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!exploreOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !exploreRef.current?.contains(event.target)) setExploreOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExploreOpen(false);
+        exploreButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [exploreOpen]);
 
   useEffect(() => {
     try {
@@ -255,28 +277,12 @@ function App() {
           <span className="brand-emblem"><Radio size={21} strokeWidth={2.1} /></span>
           <span className="brand-name">RADIO<span>WAVE</span></span>
         </a>
-      </header>
-
-      <section className="intro">
-        <div className="intro-copy-block">
-          <p className="eyebrow"><span className="eyebrow-line" /> RADIO WAVES</p>
-          <h1>Find a station <span>you love.</span></h1>
-          <p className="intro-copy">Explore radio stations from around the world, discover new sounds, and save your favorites.</p>
-        </div>
-        <div className="hero-console" aria-label="Decorative radio frequency visual">
-          <div className="console-orbit orbit-one" />
-          <div className="console-orbit orbit-two" />
-          <div className="console-disc"><Disc3 size={86} strokeWidth={1} /><span className="disc-core"><Radio size={20} /></span></div>
-          <Waveform />
-          <span className="console-status"><i /> Radio Waves</span>
-        </div>
-      </section>
-
-      {mode === "Offline" ? (
-        <OfflineLibrary stations={cachedStations} favorites={favorites} selectedId={selected?.stationuuid ?? null} playing={playing} onPlay={playStation} onFavorite={toggleFavorite} onDiscover={() => setMode("Live")} />
-      ) : (
-      <section className="directory-layout">
-        <aside className="filter-panel">
+        <div className="explore-menu" ref={exploreRef}>
+          <button type="button" ref={exploreButtonRef} className="explore-trigger" aria-expanded={exploreOpen} aria-controls="explore-dropdown" onClick={() => setExploreOpen(open => !open)}>
+            <SlidersHorizontal size={17} /><span>Explore stations</span><ChevronDown size={15} className={exploreOpen ? "explore-chevron open" : "explore-chevron"} />
+          </button>
+          <div id="explore-dropdown" hidden={!exploreOpen} className="explore-dropdown">
+        <div className="explore-dropdown-panel">
           <div className="panel-heading">
             <div><span className="panel-kicker">Station filters</span><h2>Explore stations</h2></div>
             <span className="panel-icon"><SlidersHorizontal size={17} /></span>
@@ -311,7 +317,31 @@ function App() {
             ))}
           </div>
           <div className="filter-footer"><RadioTower size={14} /><span>Stations from Radio Browser</span></div>
-        </aside>
+        </div>
+          </div>
+        </div>
+      </header>
+
+      <section className="intro">
+        <div className="intro-copy-block">
+          <p className="eyebrow"><span className="eyebrow-line" /> RADIO WAVES</p>
+          <h1>Find a station <span>you love.</span></h1>
+          <p className="intro-copy">Explore radio stations from around the world, discover new sounds, and save your favorites.</p>
+        </div>
+        <div className="hero-console" aria-label="Decorative radio frequency visual">
+          <div className="console-orbit orbit-one" />
+          <div className="console-orbit orbit-two" />
+          <div className="console-disc"><Disc3 size={86} strokeWidth={1} /><span className="disc-core"><Radio size={20} /></span></div>
+          <Waveform />
+          <span className="console-status"><i /> Radio Waves</span>
+        </div>
+      </section>
+
+      {mode === "Offline" ? (
+        <OfflineLibrary stations={cachedStations} favorites={favorites} selectedId={selected?.stationuuid ?? null} playing={playing} onPlay={playStation} onFavorite={toggleFavorite} onDiscover={() => setMode("Live")} />
+      ) : (
+      <section className="directory-layout">
+
 
         <section className="station-content">
           <div className="station-heading">
@@ -394,7 +424,7 @@ function App() {
 
       <nav className="bottom-tab-bar" aria-label="Radio navigation">
         <button type="button" className={mode === "Live" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Live" ? "page" : undefined} onClick={() => setMode("Live")}><Radio size={20} /><span>Live radio</span></button>
-        <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => setMode("Offline")}><WifiOff size={20} /><span>Offline library</span></button>
+        <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => { setMode("Offline"); setExploreOpen(false); }}><WifiOff size={20} /><span>Offline library</span></button>
       </nav>
       <div className="site-credit"><nav className="site-info-links" aria-label="Site information"><a href="./about/">About Us</a><a href="./contact/">Contact Us</a><a href="./privacy/">Privacy Policy</a><a href="./terms/">Terms of Use</a></nav><span>© Radio Waves by Imad Limrani</span></div>
       <footer className="player-bar">
