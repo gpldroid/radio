@@ -379,3 +379,40 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 @media (prefers-reduced-motion: reduce) {
   .scroll-controls button, .bottom-tab { transition: none; }
 }
+
+
+/* Brand and finishing details */
+.topbar { position: relative; border-bottom: 0; }
+.topbar::after {
+  content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #65f5eb88 18%, #a77bff 50%, #65f5eb88 82%, transparent);
+  background-size: 200% 100%; animation: brandBorder 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.brand-emblem { position: relative; isolation: isolate; }
+.brand-emblem::after {
+  content: ""; position: absolute; inset: -4px; border: 1px solid #65f5eb66;
+  border-radius: 15px; pointer-events: none; animation: logoPulse 3s ease-out infinite;
+}
+.brand-mark:hover .brand-emblem { filter: brightness(1.25); }
+.brand-name { text-shadow: 0 0 16px #a77bff33; }
+.brand-name span { text-shadow: 0 0 14px #65f5eb66; }
+.filter-panel, .offline-library, .hero-console { border-color: #75649c88; }
+.station-card { border-color: #51466e; }
+.station-card:hover, .station-card.selected { border-color: var(--cyan); }
+.site-credit {
+  max-width: 1260px; margin: 28px auto 0; padding: 16px 0;
+  border-top: 1px solid var(--line); text-align: center;
+  color: var(--muted); font-size: 12px; letter-spacing: .02em;
+}
+@keyframes brandBorder {
+  0%, 100% { background-position: 0% 50%; opacity: .65; }
+  50% { background-position: 100% 50%; opacity: 1; }
+}
+@keyframes logoPulse {
+  0% { transform: scale(.94); opacity: .7; }
+  75%, 100% { transform: scale(1.18); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar::after, .brand-emblem::after { animation: none !important; }
+}
