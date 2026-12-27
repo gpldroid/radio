@@ -406,6 +406,10 @@ function App() {
       </section>
       )}
 
+      <nav className="bottom-tab-bar" aria-label="Radio navigation">
+        <button type="button" className={mode === "Live" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Live" ? "page" : undefined} onClick={() => setMode("Live")}><Radio size={20} /><span>Live radio</span></button>
+        <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => setMode("Offline")}><WifiOff size={20} /><span>Offline library</span></button>
+      </nav>
       <footer className="player-bar">
         <div className="now-playing">
           <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
