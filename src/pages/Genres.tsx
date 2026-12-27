@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Headphones, LoaderCircle, Pause, Play, Radio, RadioTower, Volume2 } from "lucide-react";
+import { ArrowRight, Headphones, LoaderCircle, Pause, Play, Radio, RadioTower, Volume2 } from "lucide-react";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import { GENRES, type Genre } from "../data/genres";
