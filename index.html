@@ -18,10 +18,25 @@
     <meta property="og:description" content="Explore live radio stations from around the world, browse by country and genre, and save your favorites." />
     <meta property="og:url" content="https://gpldroid.github.io/radio/" />
     <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebSite","name":"Radio Wave","url":"https://gpldroid.github.io/radio/","description":"Discover live radio stations from around the world."}
+    </script>
     <title>Radio Wave — Discover Live Radio Stations</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="min-height:100vh;background:#0b0a18;color:#f3f0ff;padding:2rem;font-family:system-ui,sans-serif">
+        <h1>Radio Wave</h1>
+        <p>Discover live radio stations from around the world, browse by country and genre, and save your favorites.</p>
+        <p>Loading the radio player. JavaScript is required for interactive listening.</p>
+        <nav aria-label="Site information">
+          <a style="color:#b9a2ff" href="./about/">About Us</a> ·
+          <a style="color:#b9a2ff" href="./contact/">Contact Us</a> ·
+          <a style="color:#b9a2ff" href="./privacy/">Privacy Policy</a> ·
+          <a style="color:#b9a2ff" href="./terms/">Terms of Use</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
