@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Header from "./components/layout/Header";
+import Footer from "./components/layout/Footer";
 import OfflineLibrary from "./components/OfflineLibrary";
 
 import {
@@ -279,11 +281,7 @@ function App() {
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
 
-      <header className="topbar">
-        <a className="brand-mark" href="#" aria-label="Radio Wave home">
-          <span className="brand-emblem"><Radio size={21} strokeWidth={2.1} /></span>
-          <span className="brand-name">RADIO<span>WAVE</span></span>
-        </a>
+      <Header>
         <div id="explore" className="explore-menu" ref={exploreRef}>
           <button type="button" ref={exploreButtonRef} className="explore-trigger" aria-expanded={exploreOpen} aria-controls="explore-dropdown" onClick={() => setExploreOpen(open => !open)}>
             <SlidersHorizontal size={17} /><span>Explore stations</span><ChevronDown size={15} className={exploreOpen ? "explore-chevron open" : "explore-chevron"} />
@@ -327,7 +325,7 @@ function App() {
         </div>
           </div>
         </div>
-      </header>
+      </Header>
 
       <section className="intro">
         <div className="intro-copy-block">
@@ -433,7 +431,7 @@ function App() {
         <button type="button" className={mode === "Live" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Live" ? "page" : undefined} onClick={() => setMode("Live")}><Radio size={20} /><span>Live radio</span></button>
         <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => { setMode("Offline"); setExploreOpen(false); }}><WifiOff size={20} /><span>Offline library</span></button>
       </nav>
-      <footer className="site-credit"><nav className="site-info-links" aria-label="Site information"><a href="./about/">About Us</a><a href="./contact/">Contact Us</a><a href="./privacy/">Privacy Policy</a><a href="./terms/">Terms of Use</a></nav><span>© Radio Waves by Imad Limrani</span></footer>
+      <Footer />
       <footer className="player-bar">
         <div className="now-playing">
           <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
