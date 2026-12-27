@@ -41,16 +41,16 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, { hasErr
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(new URL("service-worker.js", document.baseURI)).catch(error => {
+    void navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url)).catch(error => {
       console.warn("Radio Wave offline app shell could not be registered:", error);
     });
   });
 }
 
-const pathname = decodeURIComponent(window.location.pathname).replace(/\\/+$/, "");
-const genreSlug = pathname.match(/\\/genres\\/([^/]+)$/)?.[1];
+const pathname = decodeURIComponent(window.location.pathname).replace(/\/+$/, "");
+const genreSlug = pathname.match(/\/genres\/([^/]+)$/)?.[1];
 const genre = genreSlug ? getGenre(genreSlug) : undefined;
-const isGenresIndex = /\\/genres$/.test(pathname);
+const isGenresIndex = /\/genres$/.test(pathname);
 const isGenreRoute = Boolean(genre || isGenresIndex);
 const routeBase = isGenresIndex ? "../" : genre ? "../../" : "./";
 const routeContent = isGenresIndex
