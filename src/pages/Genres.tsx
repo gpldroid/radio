@@ -49,9 +49,9 @@ function GenreStructuredData({ genre }: { genre: Genre }) {
   );
 }
 
-function GenreCard({ genre }: { genre: Genre }) {
+function GenreCard({ genre, base }: { genre: Genre; base: string }) {
   return (
-    <a className="genre-card" href={"/radio/genres/" + genre.slug + "/"} aria-label={"Explore " + genre.name + " music and radio stations"}>
+    <a className="genre-card" href={base + "genres/" + genre.slug + "/"} aria-label={"Explore " + genre.name + " music and radio stations"}>
       <span className="genre-card-kicker">GENRE GUIDE</span>
       <span className="genre-card-title">{genre.name}</span>
       <span className="genre-card-copy">{genre.description}</span>
@@ -81,7 +81,6 @@ export function GenresIndexPage({ base = "../" }: { base?: string }) {
     <main className="genre-site">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <Header base={base}>
-        <a className="genre-header-link" href={base + "genres/"} aria-current="page">Music genres</a>
         <a className="genre-header-cta" href={base}>Explore live radio <ArrowRight size={15} /></a>
       </Header>
       <section className="genre-hero genre-index-hero">
@@ -98,7 +97,7 @@ export function GenresIndexPage({ base = "../" }: { base?: string }) {
           <div><p className="genre-eyebrow">EXPLORE BY SOUND</p><h2 id="genre-list-heading">Music genres, explained</h2></div>
           <p>From guitar-driven classics to electronic soundscapes, every guide gives you a place to begin.</p>
         </div>
-        <div className="genre-card-grid">{GENRES.map(genre => <GenreCard key={genre.slug} genre={genre} />)}</div>
+        <div className="genre-card-grid">{GENRES.map(genre => <GenreCard key={genre.slug} genre={genre} base={base} />)}</div>
       </section>
       <section className="genre-bottom-cta">
         <div><p className="genre-eyebrow">KEEP DISCOVERING</p><h2>One world of radio.<br /><em>Thousands of ways to listen.</em></h2></div>
@@ -231,7 +230,6 @@ export function GenrePage({ genre, base = "../../" }: { genre: Genre; base?: str
     <main className="genre-site">
       <GenreStructuredData genre={genre} />
       <Header base={base}>
-        <a className="genre-header-link" href={base + "genres/"}>All genres</a>
         <a className="genre-header-cta" href={base}>Explore live radio <ArrowRight size={15} /></a>
       </Header>
       <nav className="genre-breadcrumb" aria-label="Breadcrumb"><a href={base}>Home</a><span>/</span><a href={base + "genres/"}>Music genres</a><span>/</span><span aria-current="page">{genre.name}</span></nav>
