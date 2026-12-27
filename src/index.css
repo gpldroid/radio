@@ -448,3 +448,55 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .explore-dropdown { right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .explore-chevron { transition: none; } }
+
+
+/* Shared navigation used by the home, genre and information pages. */
+.header-genres-link {
+  margin-left: auto;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-genres-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+.info-page {
+  --muted: #aaa4c3;
+  --line: #403b61;
+  --cyan: #65f5eb;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  color: #f3f0ff;
+  line-height: 1.7;
+  background: radial-gradient(ellipse at 12% 0%, #28203c 0%, transparent 45%), #0b0a18;
+}
+.info-page > .topbar {
+  width: min(1260px, calc(100% - 40px));
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+.info-page main {
+  width: min(100% - 2.5rem, 760px);
+  margin: 3rem auto;
+  flex: 1 0 auto;
+}
+.info-page h1 {
+  margin: 1.5rem 0;
+  font-size: clamp(2rem, 6vw, 3.3rem);
+  line-height: 1.15;
+}
+.info-page h2 { margin: 2rem 0 .5rem; font-size: 1.35rem; }
+.info-page p { color: #d5d0e8; }
+.info-page .back { font-size: .95rem; }
+.info-page > .site-credit {
+  width: min(1260px, calc(100% - 40px));
+  max-width: 1260px;
+  margin: 28px auto 0;
+  flex: 0 0 auto;
+}
+@media (max-width: 480px) {
+  .header-genres-link { font-size: 11px; }
+  .info-page main { margin: 2rem auto; }
+}

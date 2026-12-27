@@ -80,9 +80,7 @@ export function GenresIndexPage({ base = "../" }: { base?: string }) {
   return (
     <main className="genre-site">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <Header base={base}>
-        <a className="genre-header-cta" href={base}>Explore live radio <ArrowRight size={15} /></a>
-      </Header>
+      <Header base={base} />
       <section className="genre-hero genre-index-hero">
         <p className="genre-eyebrow"><span /> THE RADIO WAVE MUSIC GUIDE</p>
         <h1>Find your sound.<br /><em>Then tune in.</em></h1>
@@ -229,9 +227,7 @@ export function GenrePage({ genre, base = "../../" }: { genre: Genre; base?: str
   return (
     <main className="genre-site">
       <GenreStructuredData genre={genre} />
-      <Header base={base}>
-        <a className="genre-header-cta" href={base}>Explore live radio <ArrowRight size={15} /></a>
-      </Header>
+      <Header base={base} />
       <nav className="genre-breadcrumb" aria-label="Breadcrumb"><a href={base}>Home</a><span>/</span><a href={base + "genres/"}>Music genres</a><span>/</span><span aria-current="page">{genre.name}</span></nav>
       <article className="genre-article">
         <header className="genre-hero genre-article-hero">
