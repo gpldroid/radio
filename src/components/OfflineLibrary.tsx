@@ -15,7 +15,6 @@ type Props = {
 export default function OfflineLibrary({ stations, favorites, selectedId, playing, onPlay, onFavorite, onDiscover }: Props) {
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
-  const [limit, setLimit] = useState(50);
   const [tab, setTab] = useState<"All" | "Favorites">("All");
   const library = useMemo(() => {
     const merged = new Map<string, Station>();
@@ -38,16 +37,17 @@ export default function OfflineLibrary({ stations, favorites, selectedId, playin
         <div><p className="eyebrow"><span className="eyebrow-line" /> YOUR RADIO COLLECTION</p><h2 id="offline-title">Offline library</h2><p>Browse saved radio stations and tune in when connected.</p></div>
         <div className="offline-storage"><Radio size={16} /><span>{library.length} stations</span></div>
       </div>
-      <label className="station-search"><Search size={18} /><input value={query} onChange={event => { setQuery(event.target.value); setLimit(50); }} placeholder="Search saved stations..." aria-label="Search library stations" /></label>
+      <label className="station-search"><Search size={18} /><input value={query} onChange={event => { setQuery(event.target.value); }} placeholder="Search saved stations..." aria-label="Search library stations" /></label>
       <div className="list-toolbar">
         <div className="tabs">
-          <button className={tab === "All" ? "tab active" : "tab"} onClick={() => { setTab("All"); setLimit(50); }}><Radio size={14} /> All stations</button>
-          <button className={tab === "Favorites" ? "tab active" : "tab"} onClick={() => { setTab("Favorites"); setLimit(50); }}><Heart size={14} /> Favorites</button>
+          <button className={tab === "All" ? "tab active" : "tab"} onClick={() => { setTab("All"); }}><Radio size={14} /> All stations</button>
+          <button className={tab === "Favorites" ? "tab active" : "tab"} onClick={() => { setTab("Favorites"); }}><Heart size={14} /> Favorites</button>
         </div>
-        <div className="select-wrap"><select aria-label="Filter library by country" value={country} onChange={event => { setCountry(event.target.value); setLimit(50); }}><option value="">All countries</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select><ChevronDown className="select-chevron" size={14} /></div>
+        <div className="select-wrap"><select aria-label="Filter library by country" value={country} onChange={event => { setCountry(event.target.value); }}><option value="">All countries</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select><ChevronDown className="select-chevron" size={14} /></div>
       </div>
+      <div className="station-list-scroll offline-station-scroll" role="region" aria-label="Offline station list" tabIndex={0}>
       <div className="station-grid">
-        {filtered.slice(0, limit).map(station => {
+        {filtered.map(station => {
           const active = selectedId === station.stationuuid;
           const favorite = favoriteIds.has(station.stationuuid);
           return <article className={active ? "station-card selected" : "station-card"} key={station.stationuuid}>
@@ -57,7 +57,7 @@ export default function OfflineLibrary({ stations, favorites, selectedId, playin
           </article>;
         })}
       </div>
-      {filtered.length > limit && <button className="load-more" onClick={() => setLimit(value => value + 50)}><ChevronDown size={15} /> Show more stations</button>}
+      </div>
       {!filtered.length && <div className="empty-state"><span><WifiOff size={30} /></span><strong>{library.length ? "No matching stations" : "Your radio library is empty"}</strong><p>{library.length ? "Try another search or filter." : "Browse stations while connected to build your library."}</p><button className="load-more" onClick={onDiscover}><Radio size={15} /> Discover stations</button></div>}
       <p className="offline-hint">Station details are stored on this device. An internet connection is required for live playback.</p>
     </section>
