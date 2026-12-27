@@ -396,7 +396,7 @@ function App() {
         <button type="button" className={mode === "Live" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Live" ? "page" : undefined} onClick={() => setMode("Live")}><Radio size={20} /><span>Live radio</span></button>
         <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => setMode("Offline")}><WifiOff size={20} /><span>Offline library</span></button>
       </nav>
-      <div className="site-credit">© Radio Waves by Imad Limrani</div>
+      <div className="site-credit"><nav className="site-info-links" aria-label="Site information"><a href="./about/">About Us</a><a href="./contact/">Contact Us</a><a href="./privacy/">Privacy Policy</a><a href="./terms/">Terms of Use</a></nav><span>© Radio Waves by Imad Limrani</span></div>
       <footer className="player-bar">
         <div className="now-playing">
           <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
