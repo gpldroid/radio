@@ -259,21 +259,16 @@ function App() {
 
       <section className="intro">
         <div className="intro-copy-block">
-          <p className="eyebrow"><span className="eyebrow-line" /> THE WORLD IS ON AIR</p>
-          <h1>Find your <span>frequency.</span></h1>
-          <p className="intro-copy">One planet. Thousands of stations. Your next sound is only a signal away.</p>
-          <div className="intro-stats">
-            <span><Globe2 size={14} /> WORLDWIDE RADIO</span>
-            <span><Activity size={14} /> LIVE STREAMS</span>
-          </div>
+          <p className="eyebrow"><span className="eyebrow-line" /> RADIO WAVES</p>
+          <h1>Find a station <span>you love.</span></h1>
+          <p className="intro-copy">Explore radio stations from around the world, discover new sounds, and save your favorites.</p>
         </div>
         <div className="hero-console" aria-label="Decorative radio frequency visual">
           <div className="console-orbit orbit-one" />
           <div className="console-orbit orbit-two" />
           <div className="console-disc"><Disc3 size={86} strokeWidth={1} /><span className="disc-core"><Radio size={20} /></span></div>
           <Waveform />
-          <span className="console-frequency">FM / DIGITAL / WORLD</span>
-          <span className="console-status"><i /> SIGNAL ACTIVE</span>
+          <span className="console-status"><i /> Radio Waves</span>
         </div>
       </section>
 
@@ -283,11 +278,11 @@ function App() {
       <section className="directory-layout">
         <aside className="filter-panel">
           <div className="panel-heading">
-            <div><span className="panel-kicker">CONTROL DECK</span><h2>Explore</h2></div>
+            <div><span className="panel-kicker">Station filters</span><h2>Explore stations</h2></div>
             <span className="panel-icon"><SlidersHorizontal size={17} /></span>
           </div>
 
-          <label className="field-label" htmlFor="country-filter">LOCATION</label>
+          <label className="field-label" htmlFor="country-filter">Country</label>
           <div className="select-wrap">
             <Globe2 size={16} />
             <select id="country-filter" value={country} onChange={event => setCountry(event.target.value)} disabled={loadingDirectory}>
@@ -297,7 +292,7 @@ function App() {
             <ChevronDown className="select-chevron" size={14} />
           </div>
 
-          <label className="field-label" htmlFor="category-filter">FREQUENCY / GENRE</label>
+          <label className="field-label" htmlFor="category-filter">Genre</label>
           <div className="select-wrap">
             <AudioLines size={16} />
             <select id="category-filter" value={category} onChange={event => setCategory(event.target.value)} disabled={loadingDirectory}>
@@ -308,29 +303,29 @@ function App() {
           </div>
 
           <div className="quick-categories">
-            <p className="field-label">QUICK TUNE</p>
+            <p className="field-label">Popular genres</p>
             {["pop", "rock", "jazz", "news", "classical", "electronic"].map(tag => (
               <button key={tag} className={category.toLowerCase() === tag ? "genre-chip active" : "genre-chip"} onClick={() => chooseGenre(tag)}>
                 <GenreIcon tag={tag} size={14} /><span>{tag}</span>
               </button>
             ))}
           </div>
-          <div className="filter-footer"><RadioTower size={14} /><span>Powered by Radio Browser</span></div>
+          <div className="filter-footer"><RadioTower size={14} /><span>Stations from Radio Browser</span></div>
         </aside>
 
         <section className="station-content">
           <div className="station-heading">
             <div>
-              <p className="eyebrow"><span className="eyebrow-line" /> THE GLOBAL AIRWAVES</p>
+              <p className="eyebrow"><span className="eyebrow-line" /> Discover</p>
               <h2>Radio stations</h2>
               <p className="result-subtitle">{country || "Everywhere"}{category ? ` / ${category}` : ""}</p>
             </div>
-            <div className="station-count"><span>{tab === "Favorite" ? favorites.length.toLocaleString() : stations.length.toLocaleString()}</span><small>{tab === "Favorite" ? "SAVED" : "LOADED"}</small></div>
+            <div className="station-count"><span>{tab === "Favorite" ? favorites.length.toLocaleString() : stations.length.toLocaleString()}</span><small>{tab === "Favorite" ? "SAVED" : "STATIONS"}</small></div>
           </div>
 
           <label className="station-search">
             <Search size={18} />
-            <input value={query} onChange={event => { setQuery(event.target.value); setTab("Browse"); }} placeholder="Search stations, cities, sounds..." aria-label="Search stations by name" />
+            <input value={query} onChange={event => { setQuery(event.target.value); setTab("Browse"); }} placeholder="Search for a station..." aria-label="Search stations by name" />
             {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={15} /></button>}
             
           </label>
@@ -340,7 +335,7 @@ function App() {
               <button className={tab === "Browse" ? "tab active" : "tab"} onClick={() => setTab("Browse")}><Radio size={14} /> Discover</button>
               <button className={tab === "Favorite" ? "tab active" : "tab"} onClick={() => setTab("Favorite")}><Heart size={14} /> Saved <span className="favorite-count">{favorites.length}</span></button>
             </div>
-            <span className="sort-label"><Activity size={13} /> MOST POPULAR</span>
+            <span className="sort-label"><Activity size={13} /> Most popular</span>
           </div>
 
           {error && (
@@ -352,14 +347,14 @@ function App() {
           )}
 
           {loadingStations && stations.length === 0 && tab === "Browse" && (
-            <div className="loading-state"><LoaderCircle size={27} className="spin-icon" /><p>Scanning frequencies around the world...</p></div>
+            <div className="loading-state"><LoaderCircle size={27} className="spin-icon" /><p>Loading radio stations...</p></div>
           )}
 
           {!loadingStations && !error && visibleStations.length === 0 && (
             <div className="empty-state">
               <span><RadioTower size={30} /></span>
-              <strong>{tab === "Favorite" ? "No saved frequencies yet" : "No stations found"}</strong>
-              <p>{tab === "Favorite" ? "Tap the heart on any station to save it here." : "Try another country, genre or search term."}</p>
+              <strong>{tab === "Favorite" ? "No favorites yet" : "No stations found"}</strong>
+              <p>{tab === "Favorite" ? "Save a station with the heart button to find it here." : "Try another country, genre or search term."}</p>
             </div>
           )}
 
@@ -385,11 +380,11 @@ function App() {
                 );
               })}
             </div>
-            {loadingStations && stations.length > 0 && tab === "Browse" && <p className="loading-inline"><LoaderCircle size={14} className="spin-icon" /> Updating frequencies...</p>}
+            {loadingStations && stations.length > 0 && tab === "Browse" && <p className="loading-inline"><LoaderCircle size={14} className="spin-icon" /> Updating stations...</p>}
             {tab === "Browse" && hasMore && stations.length > 0 && (
               <button className="load-more" disabled={loadingStations} onClick={() => loadStations(offset, true)}>
                 {loadingStations ? <LoaderCircle size={15} className="spin-icon" /> : <ChevronDown size={15} />}
-                {loadingStations ? "Loading frequencies" : "Load more stations"}
+                {loadingStations ? "Loading stations" : "Load more stations"}
               </button>
             )}
           </div>
@@ -401,13 +396,14 @@ function App() {
         <button type="button" className={mode === "Live" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Live" ? "page" : undefined} onClick={() => setMode("Live")}><Radio size={20} /><span>Live radio</span></button>
         <button type="button" className={mode === "Offline" ? "bottom-tab active" : "bottom-tab"} aria-current={mode === "Offline" ? "page" : undefined} onClick={() => setMode("Offline")}><WifiOff size={20} /><span>Offline library</span></button>
       </nav>
+      <div className="site-credit">© Radio Waves by Imad Limrani</div>
       <footer className="player-bar">
         <div className="now-playing">
           <div className={playing ? "mini-cover is-playing" : "mini-cover"}><Disc3 size={29} strokeWidth={1.4} /></div>
           <div className="now-playing-copy">
-            <small>{"NOW TRANSMITTING"}</small>
+            <small>{"Now playing"}</small>
             <strong>{selected?.name || "Choose a station"}</strong>
-            <span>{selected?.country || "Your next favorite is out there"}</span>
+            <span>{selected?.country || "Select a station to listen"}</span>
           </div>
         </div>
 
@@ -415,12 +411,12 @@ function App() {
           <button className="main-play" onClick={togglePlayback} aria-label={playing ? "Pause playback" : "Start playback"}>
             {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
           </button>
-          <div className="playback-state"><span className={playing ? "on-air-dot active" : "on-air-dot"} />{playing ? "ON AIR" : "READY TO PLAY"}</div>
+          <div className="playback-state"><span className={playing ? "on-air-dot active" : "on-air-dot"} />{playing ? "ON AIR" : "Ready to play"}</div>
         </div>
 
         <div className="player-meta">
           {audioError ? <span className="audio-error" title={audioError}>{audioError}</span> : (
-            <><span className={playing ? "equalizer active" : "equalizer"}><i /><i /><i /><i /></span><span>{"LIVE SIGNAL"}</span></>
+            <><span className={playing ? "equalizer active" : "equalizer"}><i /><i /><i /><i /></span><span>{"Live radio"}</span></>
           )}
           <label className="volume-control" aria-label="Volume">
             <Volume2 size={16} />
