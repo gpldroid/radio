@@ -17,18 +17,18 @@ function replaceMeta(html, expression, replacement) {
 
 function createPage(template, markup, { title, description, canonical, assetPrefix, type = "website" }) {
   let html = template.replace(
-    /<div id="root">[\\s\\S]*<\\/div>(\\s*<script type="module")/,
+    /<div id="root">[\s\S]*<\/div>(\s*<script type="module")/,
     `<div id="root">${markup}</div>$1`
   );
 
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeAttribute(title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttribute(title)}</title>`);
   html = replaceMeta(html, /<meta name="description"[^>]*>/i, `<meta name="description" content="${escapeAttribute(description)}" />`);
   html = replaceMeta(html, /<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeAttribute(canonical)}" />`);
   html = replaceMeta(html, /<meta property="og:type"[^>]*>/i, `<meta property="og:type" content="${type}" />`);
   html = replaceMeta(html, /<meta property="og:title"[^>]*>/i, `<meta property="og:title" content="${escapeAttribute(title)}" />`);
   html = replaceMeta(html, /<meta property="og:description"[^>]*>/i, `<meta property="og:description" content="${escapeAttribute(description)}" />`);
   html = replaceMeta(html, /<meta property="og:url"[^>]*>/i, `<meta property="og:url" content="${escapeAttribute(canonical)}" />`);
-  html = html.replace(/href="\\.\\//g, `href="${assetPrefix}`).replace(/src="\\.\\//g, `src="${assetPrefix}`);
+  html = html.replace(/href="\.\//g, `href="${assetPrefix}`).replace(/src="\.\//g, `src="${assetPrefix}`);
   return html;
 }
 
