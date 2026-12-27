@@ -13,3 +13,10 @@ body>footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 22px
 body>footer nav a{color:var(--muted);text-decoration:none}body>footer nav a:hover{color:var(--cyan);text-decoration:underline}
 @media(max-width:700px){.info-topbar{height:67px}}
 @media(max-width:480px){.explore-trigger{padding:9px;gap:6px;font-size:12px}.brand-mark{gap:8px}.brand-name{font-size:13px}}
+
+/* Shared layout on the informational pages. */
+body > .topbar{height:78px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,calc((100% - 1260px)/2));position:relative;background:transparent}
+body > .topbar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#65f5eb88 18%,#a77bff 50%,#65f5eb88 82%,transparent)}
+body > .site-credit{color:var(--muted)}
+@media(max-width:700px){body > .topbar{height:67px}}
+@media(max-width:480px){body > .topbar .explore-trigger{padding:9px;gap:6px;font-size:12px}body > .topbar .brand-mark{gap:8px}}
