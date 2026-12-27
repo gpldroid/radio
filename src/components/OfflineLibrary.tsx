@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, Heart, Play, Radio, Search, WifiOff } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ChevronDown, Heart, Play, Radio, Search, WifiOff } from "lucide-react";
 import type { Station } from "../App";
 
 type Props = {
@@ -13,6 +13,11 @@ type Props = {
 };
 
 export default function OfflineLibrary({ stations, favorites, selectedId, playing, onPlay, onFavorite, onDiscover }: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollList = (end: boolean) => {
+    const list = scrollRef.current;
+    if (list) list.scrollTo({ top: end ? list.scrollHeight : 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [tab, setTab] = useState<"All" | "Favorites">("All");
@@ -45,7 +50,8 @@ export default function OfflineLibrary({ stations, favorites, selectedId, playin
         </div>
         <div className="select-wrap"><select aria-label="Filter library by country" value={country} onChange={event => { setCountry(event.target.value); }}><option value="">All countries</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select><ChevronDown className="select-chevron" size={14} /></div>
       </div>
-      <div className="station-list-scroll offline-station-scroll" role="region" aria-label="Offline station list" tabIndex={0}>
+      <div className="scroll-controls"><button type="button" onClick={() => scrollList(false)} aria-label="Scroll to top"><ArrowUp size={16} /> Top</button><button type="button" onClick={() => scrollList(true)} aria-label="Scroll to bottom"><ArrowDown size={16} /> Bottom</button></div>
+      <div ref={scrollRef} className="station-list-scroll offline-station-scroll" role="region" aria-label="Offline station list" tabIndex={0}>
       <div className="station-grid">
         {filtered.map(station => {
           const active = selectedId === station.stationuuid;
