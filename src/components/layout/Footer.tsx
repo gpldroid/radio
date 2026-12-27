@@ -1,4 +1,5 @@
 const links = [
+  { path: "genres/", label: "Music Genres" },
   { path: "about/", label: "About Us" },
   { path: "contact/", label: "Contact Us" },
   { path: "privacy/", label: "Privacy Policy" },
