@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/render-layout.mjs",
+    "build": "tsc -b && vite build && node scripts/render-layout.mjs && node scripts/render-genres.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
