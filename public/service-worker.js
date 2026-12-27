@@ -1,10 +1,10 @@
-const CACHE_NAME = "radio-wave-shell-v2";
+const CACHE_NAME = "radio-wave-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./favicon.svg", "./site.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    await cache.addAll(APP_SHELL.map(path => new Request(new URL(path, self.registration.scope), { cache: "reload" })));
     const indexUrl = new URL("./index.html", self.registration.scope);
     const response = await cache.match(indexUrl);
     if (!response) throw new Error("Application shell is unavailable");
@@ -12,7 +12,7 @@ self.addEventListener("install", event => {
     const assets = Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g), match => new URL(match[1], indexUrl))
       .filter(url => url.origin === self.location.origin && url.pathname.includes("/assets/"))
       .map(url => url.href);
-    await cache.addAll(assets);
+    await cache.addAll(assets.map(url => new Request(url, { cache: "reload" })));
     await self.skipWaiting();
   })());
 });
@@ -28,7 +28,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/json/") || url.pathname.includes("/api/")) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request, { cache: "no-cache" }).then(response => {
       if (response.ok) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy)); }
       return response;
     }).catch(() => caches.match("./index.html").then(cached => cached || caches.match("./"))));
