@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import OfflineLibrary from "./components/OfflineLibrary";
+import { LOCAL_CATEGORIES, LOCAL_COUNTRIES } from "./data/directory";
+import type { DirectoryItem } from "./data/types";
 
 import {
   Activity, AudioLines, ChevronDown, Disc3, Globe2, Heart, Headphones,
@@ -13,7 +15,6 @@ const API = "https://de1.api.radio-browser.info";
 const PAGE_SIZE = 50;
 type CSSWithVars = CSSProperties & Record<string, string | number>;
 
-type DirectoryItem = { name: string; stationcount: string; iso_3166_1?: string };
 export type Station = {
   stationuuid: string;
   name: string;
@@ -56,6 +57,18 @@ function GenreIcon({ tag, size = 15 }: { tag: string; size?: number }) {
   return <Headphones size={size} />;
 }
 
+function readDirectoryCache(key: string, fallback: DirectoryItem[]): DirectoryItem[] {
+  try {
+    const cached: unknown = JSON.parse(window.localStorage.getItem(key) || "null");
+    if (!Array.isArray(cached)) return fallback;
+    return cached.filter((item): item is DirectoryItem =>
+      Boolean(item) && typeof item.name === "string" && typeof item.stationcount === "string"
+    );
+  } catch {
+    return fallback;
+  }
+}
+
 function readSavedFavorites(): Station[] {
   try {
     const saved = window.localStorage.getItem("radio-wave-favorites");
@@ -77,8 +90,8 @@ function Waveform({ compact = false }: { compact?: boolean }) {
 }
 
 function App() {
-  const [countries, setCountries] = useState<DirectoryItem[]>([]);
-  const [categories, setCategories] = useState<DirectoryItem[]>([]);
+  const [countries, setCountries] = useState<DirectoryItem[]>(() => readDirectoryCache("radio-wave-countries", LOCAL_COUNTRIES));
+  const [categories, setCategories] = useState<DirectoryItem[]>(() => readDirectoryCache("radio-wave-categories", LOCAL_CATEGORIES));
   const [country, setCountry] = useState("");
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
@@ -89,7 +102,7 @@ function App() {
       return Array.isArray(value) ? value as Station[] : [];
     } catch { return []; }
   });
-  const [loadingDirectory, setLoadingDirectory] = useState(true);
+  const [loadingDirectory, setLoadingDirectory] = useState(false);
   const [loadingStations, setLoadingStations] = useState(false);
   const [error, setError] = useState("");
   const [offset, setOffset] = useState(0);
@@ -148,14 +161,20 @@ function App() {
       apiGet<DirectoryItem[]>("/json/countries?order=stationcount&reverse=true&hidebroken=true&limit=300", controller.signal),
       apiGet<DirectoryItem[]>("/json/tags?order=stationcount&reverse=true&limit=150", controller.signal),
     ]).then(([countryList, tagList]) => {
-      setCountries(countryList.filter(item => item.name));
-      setCategories(tagList.filter(item => item.name && Number(item.stationcount) > 0));
+      const nextCountries = countryList.filter(item => item.name);
+      const nextCategories = tagList.filter(item => item.name && Number(item.stationcount) > 0);
+      setCountries(nextCountries);
+      setCategories(nextCategories);
+      try {
+        localStorage.setItem("radio-wave-countries", JSON.stringify(nextCountries));
+        localStorage.setItem("radio-wave-categories", JSON.stringify(nextCategories));
+      } catch {
+        // Bundled directory data remains available when browser storage is unavailable.
+      }
     }).catch(err => {
       if (err instanceof Error && err.name !== "AbortError") {
-        setError("Could not load the radio directory. Please try again.");
+        console.info("Using bundled radio directory data; live directory refresh is unavailable.");
       }
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoadingDirectory(false);
     });
     return () => controller.abort();
   }, []);
